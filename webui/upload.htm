@@ -1,0 +1,95 @@
+<VWS_FUNCTION (void*)SendWebMetaStr();>
+<VWS_FUNCTION (void*)SendWebCssStr();>
+<title>Firmware Upgrade</title>
+<script>
+var uploadClick=0;
+function sendClicked()
+{
+ if (!confirm('Do you really want to upgrade the firmware?'))
+  return false;
+ else
+ {
+  if(uploadClick==0)
+  {
+   uploadClick=1;
+  }
+  else
+  {
+   alert("The request is in process, please wait a few seconds!");
+   return false;
+  }
+  return true;
+ }
+}
+
+</script>
+
+<link href="stylemain.css" rel="stylesheet" type="text/css">
+</head>
+<BODY>
+<blockquote>
+
+<script language="JavaScript">
+ TabHeader="Maintenance";
+ SideItem="Firmware Upgrade";
+ HelpItem="firmwareupdate";
+</script>
+<script type='text/javascript'>
+ mainTableStart();
+ logo();
+ TopNav();
+ ThirdRowStart();
+ Write_Item_Images();
+ mainBodyStart();
+</script>
+
+
+<table id=box_header border=0 cellSpacing=0>
+ <tr>
+  <td class=topheader>Upgrade Firmware</td>
+ </tr>
+ <tr>
+  <td class=content>
+   <p>This page allows you upgrade the Wireless Router firmware to new version. Please note,
+ do not power off the device during the upload because it may crash the system.<br>
+ Note:System will reboot after file is uploaded.
+            </p>
+  </td>
+ </tr>
+</table>
+<br>
+<form action="form2file.htm" method=POST enctype="multipart/form-data" name="password">
+<table id=body_header border=0 cellSpacing=0>
+ <tr>
+  <td class=topheader>Select File</td>
+ </tr>
+ <tr>
+  <td class="content" align="left">
+   <input type="file" name="download" size=60>
+
+  </td>
+ </tr>
+ <tr>
+  <td>&nbsp;&nbsp;<input type="checkbox" name="resetdefault" value="nop" >Automatically reset default after firmware upgraded
+  </td>
+ </tr>
+</table>
+<br>
+<p align=center>
+<input type="submit" value="Upload" name="send" onClick="return sendClicked()">&nbsp;&nbsp;
+<input type="reset" value="Reset" name="reset">
+<INPUT TYPE="hidden" NAME="submit" VALUE=<VWS_FUNCTION (void*)SendKeyCSRF();>>
+</p>
+</form>
+
+<script type='text/javascript'>
+ mainBodyEnd();
+ ThirdRowEnd();
+ Footer()
+ mainTableEnd()
+</script>
+ </blockquote>
+</body>
+</html>
+
+

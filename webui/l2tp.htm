@@ -1,0 +1,338 @@
+﻿<VWS_FUNCTION (void*)SendWebMetaStr();>
+<VWS_FUNCTION (void*)SendWebCssStr();>
+<title>L2TP Configuration</title>
+<script>
+function authchange()
+{
+	if(document.l2tp.auth.selectedIndex==3)
+	{
+		document.l2tp.username.disabled=true;
+		document.l2tp.password.disabled=true;
+	}else{
+		document.l2tp.username.disabled=false;
+		document.l2tp.password.disabled=false;
+	}
+}
+function ctypechange()
+{
+	if(document.l2tp.ctype.selectedIndex==1)
+	{
+		document.l2tp.idletime.disabled=false;
+	}else{
+		document.l2tp.idletime.disabled=true;
+	}
+}
+function applyclick()
+{
+	if(document.l2tp.name.value=="")
+	{
+		alert("L2TP name should not be blank!");
+		document.l2tp.name.focus();
+		return false;
+	}
+	
+	if(!checkSpecialChar(document.l2tp.name.value))
+	{
+		alert("Invalid name.Some special characters are not allowd.");
+		document.l2tp.name.focus();
+		return false;
+	}
+
+	if(document.l2tp.ip.value=="")
+	{
+		alert("LNS ip should not be blank!");
+		document.l2tp.ip.focus();
+		return false;
+	}
+
+	if(document.l2tp.port.value=="")
+	{
+		alert("LNS port should not be blank!");
+		document.l2tp.port.focus();
+		return false;
+	}
+
+	if(document.l2tp.username.value=="")
+	{
+		alert("User name should not be blank!");
+		document.l2tp.username.focus();
+		return false;
+	}
+
+	
+	if (includeSpace(document.l2tp.name.value)
+		|| (document.l2tp.name.value.length<1)
+		|| (document.l2tp.name.value.length>7))
+	{
+		alert("Invalid session name! It must be a string no longer than 7.");
+		document.l2tp.name.focus();
+		return false;
+	}
+
+	
+	if (checkIP(document.l2tp.ip)==0)
+	{
+//		alert("Invalid IP.");
+		
+		document.l2tp.ip.focus();
+		return false;
+	}
+
+	
+	if ( !checkDigitRange(document.l2tp.port.value,1,1,65535) ) {
+		alert('Invalid port number. It should be 1-65535.');
+		document.l2tp.port.focus();
+		return false;
+	}
+
+	
+	if( document.l2tp.auth.selectedIndex!=3 )
+	{
+		
+		if (document.l2tp.username.value=="") {
+			alert('User Name cannot be empty!');
+			document.l2tp.username.focus();
+			return false;
+		}
+		if (includeSpace(document.l2tp.username.value)) {
+			alert('Cannot accept space character in User Name.');
+			document.l2tp.username.focus();
+			return false;
+		}
+		if (checkString(document.l2tp.username.value) == 0) {
+			alert('Invalid User Name.');
+			document.l2tp.username.focus();
+			return false;
+		}
+		
+		
+		if (document.l2tp.password.value=="") {
+			alert('Password cannot be empty!');
+			document.l2tp.password.focus();
+			return false;
+		}
+		if (includeSpace(document.l2tp.password.value)) {
+			alert('Cannot accept space character in Password.');
+			document.l2tp.password.focus();
+			return false;
+		}
+		if (checkString(document.l2tp.password.value) == 0) {
+			alert('Invalid Password.');
+			document.l2tp.password.focus();
+			return false;
+		}
+	}
+
+		
+	if (document.l2tp.ctype.selectedIndex == 1) 
+	{
+		
+		if( checkDigit(document.l2tp.idletime.value)==0 ||
+		    document.l2tp.idletime.value<=0 ) 
+		{
+			alert('Invalid Idle Time.');
+			document.l2tp.idletime.focus();
+			return false;
+		}
+	}
+
+	if(document.l2tp.mtu.value != "")
+	{
+		if(validateKey(document.l2tp.mtu.value) == 0)
+		{
+			alert("Illegal MTU value! It must be (0-9).");
+			document.l2tp.mtu.focus();
+			return false;
+		}
+		if(!checkDigitRange(document.l2tp.mtu.value, 1, 65, 1500))
+		{
+			alert("Invalid MTU value! You should set a value between 65-1500.");
+			document.l2tp.mtu.focus();
+			return false;
+		}
+	}
+	else
+	{
+		alert("Mtu should not be blank!");
+		document.l2tp.mtu.focus();
+		return false;
+	}
+
+	return true;
+}
+
+function submitL2tpStatusModify(form,session_name,connect)
+{
+	form.session_name.value = session_name;
+	form.connect.value = connect;		
+	form.submit();
+}
+</script>
+</head>
+
+<body>
+<blockquote>
+<script language="JavaScript">
+	TabHeader="Setup";
+	SideItem="L2TP";
+	HelpItem="l2tp";
+</script>
+<script type='text/javascript'>
+	mainTableStart();
+	logo();
+	TopNav();
+	ThirdRowStart();
+	Write_Item_Images();
+	mainBodyStart();
+</script>
+
+<table id="box_header" border=0 cellSpacing=0>
+	<tr>
+		<td class="topheader">L2TP</td>
+	</tr>
+	<tr>
+		<td class="content">
+			<p>This page is used to configure the parameters for your l2tp access.</p>
+		</td>
+	</tr>
+</table>
+
+<form method=POST Action="form2L2tp.cgi" name="l2tp">
+<table id="body_header" border="0" cellSpacing="0">
+	<tr>
+		<td class="topheader">L2TP Settings</td>
+  </tr>
+  <tr>
+		<td class="content" align="left">
+			<table class="formarea" border="0" cellpadding="0" cellspacing="0" width="500">
+				<tr>
+					<td class="form_label_left">Session:</td>
+					<td class="form_label_right">
+      	<VWS_SCREEN (char*) xscrnL2tpEnable[];>
+      </td>
+  </tr>
+  <tr>
+					<td class="form_label_left">Name:</td>
+					<td class="form_label_right">
+      	<VWS_SCREEN (char*) xscrnL2tpName[];>
+      </td>
+  </tr>
+  <tr>
+					<td class="form_label_left">LNS IP:</td>
+					<td class="form_label_right">
+      	<VWS_SCREEN (char*) xscrnL2tpIp[];>
+      </td>
+  </tr>
+  <tr>
+					<td class="form_label_left">LNS PORT:</td>
+					<td class="form_label_right">
+      	<VWS_SCREEN (char*) xscrnL2tpPort[];>
+      </td>
+  </tr>
+  <tr>
+					<td class="form_label_left">Authentication:</td>
+					<td class="form_label_right">
+      	<VWS_SCREEN (char*) xscrnL2tpAuth[];>
+      </td>
+  </tr>
+  <tr>
+					<td class="form_label_left">User Name:</td>
+					<td class="form_label_right">
+      	<VWS_SCREEN (char*) xscrnL2tpUsr[];>
+      </td>
+  </tr>
+  <tr>
+					<td class="form_label_left">Password:</td>
+					<td class="form_label_right">
+      	<VWS_SCREEN (char*) xscrnL2tpPwd[];>
+      </td>
+  </tr>
+    <tr>
+					<td class="form_label_left">Connection Type:</td>
+					<td class="form_label_right">
+      	<VWS_SCREEN (char*) xscrnL2tpConType[];>
+      </td>
+  </tr>  
+  <tr>
+					<td class="form_label_left">Idle Time(min):</td>
+					<td class="form_label_right">
+      	<VWS_SCREEN (char*) xscrnL2tpIdle[];>
+      </td>
+  </tr>
+  <tr>
+					<td class="form_label_left">NAPT:</td>
+					<td class="form_label_right">
+      	<VWS_SCREEN (char*) xscrnL2tpNapt[];>
+      </td>
+  </tr>
+  <tr>
+					<td class="form_label_left">Default Route:</td>
+					<td class="form_label_right">
+      	<VWS_SCREEN (char*) xscrnL2tpDgw[];>
+      </td>
+  </tr>
+  <tr>
+					<td class="form_label_left">MTU:</td>
+					<td class="form_label_right">
+      	<VWS_SCREEN (char*) xscrnL2tpMtu[];>
+      </td>
+  </tr>
+			</table>
+		</td>
+	</tr>
+</table>
+<br>
+<script>
+	authchange();
+	ctypechange();
+</script>
+<p align=center>
+	<input type="submit" value="Apply Changes" onClick="return applyclick()">
+	<INPUT TYPE="RESET" NAME="reset" VALUE="Reset" onClick="window.location.reload()">
+	<INPUT TYPE="hidden" NAME="submit.htm?l2tp.htm" VALUE=<VWS_FUNCTION (void*)SendKeyCSRF();>>
+</p>
+</form>
+
+<br>
+
+<form action="form2L2tpStatusModify.cgi" method=POST name="status">
+	<INPUT TYPE="HIDDEN" NAME="session_name" VALUE="" >
+	<INPUT TYPE="HIDDEN" NAME="connect" VALUE="" >
+<table id="body_header" border="0" cellSpacing="0">
+	<tr>
+		<td class=topheader>L2TP Table</td>
+	</tr>
+	<tr>
+		<td class=content>
+			<table class=formlisting border=0>
+	<tr>
+					<td align=center width="10%" bgcolor="#808080">Name</td>
+					<td align=center width="10%" bgcolor="#808080">Interface</td>
+					<td align=center width="15%" bgcolor="#808080">IP Address</td>
+					<td align=center width="15%" bgcolor="#808080">Gateway</td>
+					<td align=center width="10%" bgcolor="#808080">Status</tr>
+	</tr>
+	<VWS_FUNCTION (void*)showL2tpStateTable();>
+</table>
+		</td>
+	</tr>
+</table>
+<p align=center>
+<input type="hidden" name="submit.htm?l2tp.htm" value=<VWS_FUNCTION (void*)SendKeyCSRF();>>
+<input type="submit" value="Refresh" name="refresh">
+</p>
+<br>
+</form>
+
+<script type='text/javascript'>
+	mainBodyEnd();
+	ThirdRowEnd();
+	Footer()
+	mainTableEnd()
+</script>
+
+</blockquote>
+</body>
+</html>
+
+

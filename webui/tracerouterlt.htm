@@ -1,0 +1,67 @@
+<VWS_FUNCTION (void*)SendWebMetaStr();>
+<VWS_FUNCTION (void*)SendWebCssStr();>
+<title>Traceroute</title>
+<VWS_SCREEN (char*) xscrnSendTracerouteRefresh[];>
+<link href="stylemain.css" rel="stylesheet" type="text/css">
+</head>
+<body>
+<blockquote>
+<script type='text/javascript'>	
+	TabHeader="Maintenance";	
+	SideItem="Diagnostics";	
+	HelpItem="ping";
+</script>
+<script type='text/javascript'>	
+	mainTableStart();	
+	logo();	
+	TopNav();
+	ThirdRowStart();
+	Write_Item_Images();
+	mainBodyStart();
+</script>
+<table id="box_header" border=0 cellSpacing=0>
+	<tr>
+		<td class="topheader">Traceroute Diagnostic</td>
+	</tr>
+	<tr>
+		<td class="content">
+			<p>This table shows the result of trace route.</p>
+		</td>
+	</tr>
+</table>
+
+
+<table id="body_header" border="0" cellspacing="0">
+	<tr>
+    	<td class="topheader">Ping Result</td>
+    </tr>
+    <tr>
+    	<td class="content" align="left">
+			<table border=0>
+				<tr>
+					<td class="value4">
+						Traceroute 
+						<VWS_SCREEN (char*) xscrnShowTracerouteIp[];>
+						:<br><br>
+						<VWS_SCREEN (char*) xscrnShowTracerouteTraceIp[];>
+						<VWS_SCREEN (char*) xscrnShowTracerouteShowResult1[];>
+						<VWS_SCREEN (char*) xscrnShowTracerouteShowResult2[];>
+						<form><input type=button value="  back  " OnClick=window.location.replace("traceroute.htm")></form>
+					</td>
+				</tr>
+			</table>
+        </td>
+    </tr>
+</table>
+
+<script type='text/javascript'>	
+	mainBodyEnd();	
+	ThirdRowEnd();	
+	Footer()	
+	mainTableEnd()
+</script>
+</blockquote>
+</body></html>
+
+
+

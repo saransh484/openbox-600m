@@ -1,0 +1,210 @@
+﻿<VWS_FUNCTION (void*)SendWebMetaStr();>
+<VWS_FUNCTION (void*)SendWebCssStr();>
+<title>PPTP Configuration </title>
+
+<SCRIPT>
+function checkTextStr(str)
+{
+	for (var i=0; i<str.length; i++) 
+	{
+		if ( str.charAt(i) == '%' || str.charAt(i) =='&' ||str.charAt(i) =='\\' || str.charAt(i) =='?' || str.charAt(i)=='"') 
+			return false;			
+	}
+	return true;
+}
+function resetapply()
+{
+	    if(!document.pptp.enable.checked)
+	      return true;
+		document.pptp.server.value=="";
+		document.pptp.username.value=="";
+		document.pptp.compress.checked=false;
+		document.pptp.defaultgw.checked=true;
+}
+function pptpapply()
+{
+    if(!document.pptp.enable.checked)
+	   return true;
+	if (document.pptp.server.value=="") {
+		alert("Please enter pptp server address !");
+		document.pptp.server.focus();
+		return false;
+	}
+	if(!checkTextStr(document.pptp.server.value))
+	{
+		alert("Invalid value in server address!");
+		document.pptp.server.focus();
+		return false;		
+	}
+	
+		if (document.pptp.username.value=="")
+		{
+			alert("Please enter pptp client username !");
+			document.pptp.username.focus();
+		return false;
+	}
+		if(!checkTextStr(document.pptp.username.value))
+		{
+			alert("Invalid value in username!");
+			document.pptp.username.focus();
+			return false;		
+		}
+		if (document.pptp.password.value=="") {
+			alert("Please enter pptp client password!");
+			document.pptp.password.focus();
+		 return false;
+	}
+		if(!checkTextStr(document.pptp.password.value))
+		{
+			alert("Invalid value in password!");
+			document.pptp.password.focus();
+			return false;		
+		}	
+	 return true;
+}
+
+
+function updateState()
+{
+    if(document.pptp.enable.checked == false){
+		document.getElementById('pptppara').style.display="none";
+		document.getElementById('pptpstatus').style.display="none";		
+	}else{
+		document.getElementById('pptppara').style.display="";
+		document.getElementById('pptpstatus').style.display="";
+	}
+}
+
+</SCRIPT>
+</head>
+
+<body>
+<blockquote>
+<script language="JavaScript">
+	TabHeader="Setup";
+	SideItem="PPTP";
+	HelpItem="pptp";
+</script>
+<script type='text/javascript'>
+	mainTableStart();
+	logo();
+	TopNav();
+	ThirdRowStart();
+	Write_Item_Images();
+	mainBodyStart();
+</script>
+
+<table id="box_header" border=0 cellSpacing=0>
+	<tr>
+		<td class="topheader">PPTP</td>
+	</tr>
+	<tr>
+		<td class="content">
+			<p>This page is used to configure the VPN PPTP client. Here you can edit parameters for pptp.</p>
+		</td>
+	</tr>
+</table>
+
+<form action="form2PPTP.cgi"method=POST name="pptp">
+<table id="body_header" border="0" cellSpacing="0">
+	<tr>
+		<td class="topheader">PPTP Settings</td>
+  </tr>
+    <tr>
+		<td class="content" align="left">
+			<table class="formarea" border="0" cellpadding="0" cellspacing="0" width="500">
+				<tr>
+					<td class="form_label_left">Enable:</td>
+					<td class="form_label_right">
+						<input type="checkbox" name="enable" onclick="return updateState();">
+                    </td>
+  </tr>
+ </table>
+			<table id="pptppara" class="formarea" border="0" cellpadding="0" cellspacing="0" width="500">
+  <tr>
+					<td class="form_label_left">Server:</td>
+					<td class="form_label_right">
+						<input type="text" name="server" size="32" maxlength="256">
+                    </td>
+  </tr> 
+  <tr>
+					<td class="form_label_left">Auth:</td>
+					<td class="form_label_right">
+      	<select name="auth" >
+      		<option value="0">auto</option>
+      		<option value="1">PAP</option>
+      		<option value="2">CHAP</option>
+      		<option value="3">CHAPMSV2</option>
+      	</select>
+      </td>
+  </tr>  
+<tr>
+					<td class="form_label_left">Username:</td>
+					<td class="form_label_right">
+						<input type="text" name="username" size="32" maxlength="35">
+					</td>
+ </tr> 
+<tr>
+					<td class="form_label_left">Password:</td>
+					<td class="form_label_right">
+						<input type="text" name="password" size="32" maxlength="35">
+					</td>
+ </tr>
+
+  <tr>
+					<td class="form_label_left">Default GW:</td>
+					<td class="form_label_right">
+						<input type="checkbox" name="defaultgw">
+					</td>
+  </tr>
+			</table>
+		</td>
+  </tr>
+</table>
+  <br><br>  
+<p align=center>
+  <input type="submit" value="Apply" name="addacc" onClick="return pptpapply()">&nbsp;&nbsp;
+  <input type="reset" value="Reset" name="delacc" onClick="return pptpreset()">&nbsp;&nbsp; 
+	<input type="hidden" NAME="submit.htm?pptp.htm" value=<VWS_FUNCTION (void*)SendKeyCSRF();>> 
+</p>
+
+<br><br>
+ <div id="pptpstatus">
+	<table id=body_header border=0 cellSpacing=0>
+		<tr>
+			<td class=topheader>PPTP Table</td>
+		</tr>
+		<tr>
+			<td class=content>
+				<table class=formlisting border=0>
+  <tr>
+	<font size=1>
+	  <td align=center width="5%" bgcolor="#808080">Interface</td>
+	  <td align=center width="5%" bgcolor="#808080">State</td>
+	  <td align=center width="8%" bgcolor="#808080">Address</td>
+	  <td align=center width="8%" bgcolor="#808080">Gateway</td>
+   </font>
+  </tr>
+	<VWS_FUNCTION (void*)showPptpStatus();>
+</table>
+			</td>
+		</tr>
+	</table>
+ </div>
+<script> 
+<VWS_FUNCTION (void*)showPptpInfo();>
+updateState();
+</script>  
+</form>
+
+<script type='text/javascript'>
+	mainBodyEnd();
+	ThirdRowEnd();
+	Footer()
+	mainTableEnd()
+</script>
+
+</blockquote>
+</body>
+</html>
+

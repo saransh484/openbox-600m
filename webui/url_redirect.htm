@@ -1,0 +1,100 @@
+<VWS_FUNCTION (void*)SendWebMetaStr();>
+<VWS_FUNCTION (void*)SendWebCssStr();>
+<title>Routing Configuration </title>
+<SCRIPT>
+function checkTextStr(str)
+{
+	for (var i=0; i<str.length; i++) 
+	{
+		if ( str.charAt(i) == '%' || str.charAt(i) =='&' ||str.charAt(i) =='\\' || str.charAt(i) =='?' || str.charAt(i)=='"') 
+			return false;			
+	}
+	return true;
+}
+function applyClick()
+{	
+	if(!checkTextStr(document.urlredirect.urltextwindow.value))
+	{
+		if(document.urlredirect.urlredctcap[0].checked == true)
+		{
+			document.urlredirect.urltextwindow.value="";
+			return true;
+		}
+		alert("Invalid key value: % & \\ ? \"");
+		document.urlredirect.urltextwindow.focus();
+		return false;	
+	}
+	return true;
+}
+
+function disableRedirect()
+{
+	if (document.getElementById)  // DOM3 = IE5, NS6
+	{
+		document.getElementById('urltext').style.display = 'none';
+	} else {
+		if (document.layers == false) // IE4
+		{
+			document.all.urltext.style.display = 'none';
+		}
+	}
+}
+
+function enableRedirect()
+{
+	if (document.getElementById)  // DOM3 = IE5, NS6
+	{
+		document.getElementById('urltext').style.display = 'block';
+	} else {
+		if (document.layers == false) // IE4
+		{
+			document.all.urltext.style.display = 'block';
+		}
+	}
+}	
+</SCRIPT>
+</head>
+
+<body>
+<blockquote>
+<h2><font color="#0000FF">URL Redirect Configuration</font></h2>
+<form action="form2urlredirect.cgi" method=POST name="urlredirect">
+<table border=0 width="500" cellspacing=4 cellpadding=0>
+  <tr><font size=2>
+    This page is used to configure the action of force redirecting to the predefined web site when your access internet (web browser) first time! 
+  </tr>
+  <tr><hr size=1 noshade align=top></tr>   
+</table>
+<table border=0 width="500" cellspacing=4 cellpadding=0>
+ 
+  <tr>
+      <td ><font size=2><b>URL Redirect Capability:</b></td>
+      <td >
+      	<input type="radio" value="0" name="urlredctcap" onClick="return disableRedirect()">Disable &nbsp;&nbsp;
+     	<input type="radio" value="1" name="urlredctcap" onClick="return enableRedirect()">Enable
+      </td>
+  </tr>       
+  </table>
+
+<div  id="urltext"  style="display:none">
+<table width="500">
+  <tr>
+  <td><font size=2><b>URL(redirect to): &nbsp; &nbsp;&nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;</b></td>
+  <td><input type="text"  maxlength="64" size="32" name="urltextwindow"></td>
+  </tr>
+</table>
+</div>
+
+  <input type="submit" value="Apply Changes" onclick="return applyClick()" >&nbsp;&nbsp;  
+  <br>
+      <input type="hidden" NAME="submit.htm?url_redirect.htm" value=<VWS_FUNCTION (void*)SendKeyCSRF();>>
+<script>
+<VWS_FUNCTION   (void*)urlredirectinitpage();>
+</script>
+</form>
+</blockquote>
+</body>
+
+</html>
+
+

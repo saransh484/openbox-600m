@@ -1,0 +1,443 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta HTTP-EQUIV="Pragma" CONTENT="no-cache">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<script type="text/javascript" src="util.js"></script>
+<script type="text/javascript" src="share.js"></script>
+<link rel="stylesheet" type="text/css" href="stylemain.css">
+<title>
+ Wireless Router
+</title>
+
+<script>
+<VWS_FUNCTION (void*)WebShowModemName();>
+<VWS_FUNCTION (void*)WebShowHardwareVer();>
+<VWS_FUNCTION (void*)WebShowFirmwareVer();>
+var regDomain, defaultChan, lastBand=0, lastMode=0,currentBand;
+function addClick()
+{
+ return true;
+}
+function encodeSelection()
+{
+ if (document.form2WizardStep4.wizardstep4_sec[0].checked)
+ {
+  disableTextField(document.form2WizardStep4.wizardstep4_pskpwd);
+ }
+ else
+ {
+  enableTextField(document.form2WizardStep4.wizardstep4_pskpwd);
+ }
+}
+function showChannel2G(bound_40, band)
+{
+ start = 0;
+ end = 0;
+ if (regDomain==1 || regDomain==2) {
+  start = 1;
+  end = 11;
+ }
+ else if (regDomain==3) {
+  if(document.form2WizardStep4.wizardstep4_domain.selectedIndex == 47){
+   start = 3;
+   end = 9;
+  }else{
+   start = 1;
+   end = 13;
+  }
+ }
+ else if (regDomain==4) {
+  start = 10;
+  end = 11;
+ }
+ else if (regDomain==5) {
+  start = 10;
+  end = 13;
+ }
+ else if (regDomain==6) {
+  if(band == 0 || band == 2 || band == 10){
+   start = 1;
+   end = 14;
+  }else{
+   start = 1;
+   end = 13;
+  }
+ }
+ else {
+  start = 1;
+  end = 11;
+ }
+ document.form2WizardStep4.wizardstep4_chan.length=0;
+ idx=0;
+ document.form2WizardStep4.wizardstep4_chan.options[idx] = new Option("Auto", 0, false, false);
+ if (0 == defaultChan) {
+  document.form2WizardStep4.wizardstep4_chan.selectedIndex = 0;
+ }
+ idx++;
+ for (chan=start; chan<=end; chan++, idx++) {
+  document.form2WizardStep4.wizardstep4_chan.options[idx] = new Option(chan, chan, false, false);
+  if (chan == defaultChan)
+   document.form2WizardStep4.wizardstep4_chan.selectedIndex = idx;
+ }
+ document.form2WizardStep4.wizardstep4_chan.length = idx;
+}
+function updateChan_channebound()
+{
+ var idx_value= document.form2WizardStep4.wizardstep4_band.selectedIndex;
+ var band_value= document.form2WizardStep4.wizardstep4_band.options[idx_value].value;
+ var bound = document.form2WizardStep4.wizardstep4_chanwid.selectedIndex;
+ var adjust_chan;
+ currentBand = 1;
+ if(band_value==9 || band_value==10 || band_value ==7){
+  if(bound ==0)
+   adjust_chan=0;
+  if(bound ==1)
+   adjust_chan=1;
+ }else
+  adjust_chan=0;
+   if (currentBand == 1)
+  showChannel2G(adjust_chan, band_value);
+   if(lastMode == 0)
+    lastMode = band_value;
+}
+function updateChan()
+{
+ var idx_value= document.form2WizardStep4.wizardstep4_band.selectedIndex;
+ var band_value= document.form2WizardStep4.wizardstep4_band.options[idx_value].value;
+    currentBand = 1;
+ if(band_value==9 || band_value==10 || band_value==7){
+  updateChan_channebound();
+ }
+ else {
+  if (lastBand != currentBand) {
+     lastBand = currentBand;
+     if (currentBand == 2)
+    showChannel5G();
+     else
+    showChannel2G(0, band_value);
+  }
+  else {
+   {
+    showChannel2G(0, band_value);
+   }
+  }
+ }
+ lastMode = band_value;
+  if (document.form2WizardStep4.wizardstep4_chanwid.selectedIndex == 0)
+   disableCheckBox(document.form2WizardStep4.elements.wizardstep4_ctlband);
+  else
+   enableCheckBox(document.form2WizardStep4.elements.wizardstep4_ctlband);
+  if (document.form2WizardStep4.wizardstep4_band.selectedIndex == 0||
+   document.form2WizardStep4.wizardstep4_band.selectedIndex == 1||
+   document.form2WizardStep4.wizardstep4_band.selectedIndex == 2){
+  }
+  else if (document.form2WizardStep4.wizardstep4_band.selectedIndex == 3||
+   document.form2WizardStep4.wizardstep4_band.selectedIndex == 4||
+   document.form2WizardStep4.wizardstep4_band.selectedIndex == 5){
+  }
+}
+function disableWLAN()
+{
+  disableTextField(document.form2WizardStep4.wizardstep4_ssid);
+  disableTextField(document.form2WizardStep4.wizardstep4_chan);
+  disableTextField(document.form2WizardStep4.wizardstep4_band);
+  disableTextField(document.form2WizardStep4.wizardstep4_chanwid);
+  disableTextField(document.form2WizardStep4.wizardstep4_ctlband);
+  disableRadioGroup(document.form2WizardStep4.wizardstep4_sec);
+  disableTextField(document.form2WizardStep4.wizardstep4_pskpwd);
+}
+function enableWLAN()
+{
+  enableTextField(document.form2WizardStep4.wizardstep4_ssid);
+  enableTextField(document.form2WizardStep4.wizardstep4_chan);
+  enableTextField(document.form2WizardStep4.wizardstep4_band);
+  enableTextField(document.form2WizardStep4.wizardstep4_chanwid);
+  enableTextField(document.form2WizardStep4.wizardstep4_ctlband);
+  enableRadioGroup(document.form2WizardStep4.wizardstep4_sec);
+  enableTextField(document.form2WizardStep4.wizardstep4_pskpwd);
+}
+function updateIputState()
+{
+  if (document.form2WizardStep4.wizardstep4_wlanDisabled.checked == true) {
+   document.form2WizardStep4.wizardstep4_wlanDisabled.value="ON";
+  disableWLAN();
+  } else {
+   document.form2WizardStep4.wizardstep4_wlanDisabled.value="OFF";
+   enableWLAN();
+  }
+  if (document.form2WizardStep4.wizardstep4_chanwid.selectedIndex == 0)
+   disableCheckBox(document.form2WizardStep4.elements.wizardstep4_ctlband);
+  else if (document.form2WizardStep4.wizardstep4_wlanDisabled.checked == false)
+   enableCheckBox(document.form2WizardStep4.elements.wizardstep4_ctlband);
+  if (document.form2WizardStep4.wizardstep4_band.selectedIndex == 0||
+   document.form2WizardStep4.wizardstep4_band.selectedIndex == 1||
+   document.form2WizardStep4.wizardstep4_band.selectedIndex == 2){
+  }
+  else if (document.form2WizardStep4.wizardstep4_band.selectedIndex == 3||
+   document.form2WizardStep4.wizardstep4_band.selectedIndex == 4||
+   document.form2WizardStep4.wizardstep4_band.selectedIndex == 5){
+  }
+  updateChan_channebound();
+}
+function saveChanges()
+{
+  if(!checkSpecialCharExcludeSpace(document.form2WizardStep4.wizardstep4_ssid.value,1)){
+   alert('Invalid SSID. Some special characters \\\'" are not allowd.');
+   document.form2WizardStep4.wizardstep4_ssid.focus();
+ return false;
+  }
+ if (document.form2WizardStep4.wizardstep4_sec[1].checked)
+  {
+ var str = document.form2WizardStep4.wizardstep4_pskpwd.value;
+ if (str.length != 64) {
+  if (str.length < 8) {
+   alert('Pre-Shared Key value should be set at least 8 characters.');
+   document.form2WizardStep4.wizardstep4_pskpwd.focus();
+   return false;
+  }
+  if (str.length > 63) {
+   alert('Pre-Shared Key value should be less than 63 characters.');
+   document.form2WizardStep4.wizardstep4_pskpwd.focus();
+   return false;
+  }
+  if(!isValidWPAPasswd(str))
+  {
+    alert('Pre-Shared Key value has illegal characters.Some special characters \\\'" are not allowd. ');
+   return false;
+  }
+  document.form2WizardStep4.wizardstep4_pskFormat.value=0;
+ }else{
+  for (var i=0; i<str.length; i++)
+  {
+   if ( (str.charAt(i) >= '0' && str.charAt(i) <= '9') ||
+   (str.charAt(i) >= 'a' && str.charAt(i) <= 'f') ||
+   (str.charAt(i) >= 'A' && str.charAt(i) <= 'F') )
+    continue;
+   alert("Invalid Pre-Shared Key value. It should be in hex number (0-9 or a-f).");
+   document.form2WizardStep4.wizardstep4_pskpwd.focus();
+   return false;
+  }
+  document.form2WizardStep4.wizardstep4_pskFormat.value=1;
+ }
+  }
+}
+function updateChanWidth()
+{
+   if (document.form2WizardStep4.wizardstep4_chanwid.selectedIndex == 0)
+   disableCheckBox(document.form2WizardStep4.elements.wizardstep4_ctlband);
+   else
+   enableCheckBox(document.form2WizardStep4.elements.wizardstep4_ctlband);
+   updateChan_channebound();
+}
+</script>
+</head>
+<body>
+<div class="login">
+<table class="productInfo" border="0" cellpadding="0" cellspacing="0" width="100%">
+ <tr>
+  <td align="left" height="30" bgcolor="#404343" colspan="1">&nbsp;&nbsp;&nbsp;&nbsp;Product Page:
+<script>
+  document.write(ModemVer);
+</script>
+  </td>
+  <td align="right" height="30" bgcolor="#404343" colspan="2">Hardware version:
+<script>
+  document.write(HardwareVer);
+</script>
+&nbsp;&nbsp;&nbsp;&nbsp;Firmware Version:
+<script>
+  document.write(FirmwareVer);
+</script>
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  </td>
+ </tr>
+</table>
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+ <tr background="head_02.gif">
+  <td align="left"><a href="http://www.dlink.com.tw/" target="_blank"><img src="head_01.gif" border="0"></a></td>
+  <td background="head_02.gif" width="600"></td>
+  <td align="right"><img src="head_03.gif"></td>
+ </tr>
+</table>
+<br>
+<br>
+<br>
+<form action="form2WizardStep4.cgi" method=POST name="form2WizardStep4">
+<table width="502" cellspacing="0" cellpadding="0" border="0" align="center" class="setting_table">
+ <tbody>
+  <tr>
+   <td width="500" valign="middle" align="left" class="wizard_title">
+    &nbsp&nbspEasy Setup - Wireless
+   </td>
+  </tr>
+  <tr>
+   <td colspan="2">
+    <table width="502" cellspacing="0" cellpadding="0" border="0">
+     <tbody>
+      <tr>
+       <td colspan="2">
+        <br>
+        <table width="430" align="center" cellspacing="0" cellpadding="0" border="0" class="space">
+         <tbody>
+          <tr>
+           <td colspan="2">
+            You can configure the wireless parameters and security settings of router on this step.
+           </td>
+          </tr>
+         </tbody>
+        </table>
+        <table width="430" align="center" border="0" class="space">
+         <tbody>
+          <tr>
+           <td class="form_label_left" width="40%">Disable the wireless radio.
+           </td>
+           <td class=form_label_right>
+           <input type="checkbox" name="wizardstep4_wlanDisabled"
+           <VWS_SCREEN (char*) webShowWlanDISABLED[];>
+           ONCLICK=updateIputState()
+           >
+           </td>
+          </tr>
+          <tr>
+           <td class=form_label_left>SSID:</td>
+           <td class=form_label_right><input type=text name="wizardstep4_ssid" size="25" maxlength="32"
+            <VWS_FUNCTION (void*)webShowWlanSSIDStatus();>
+                 <VWS_SCREEN (char*) webShowWlanSSID[];>
+                 >
+           </td>
+          </tr>
+          <tr style="display:none">
+           <td>
+            <input type="hidden" name="wizardstep4_domain" value="">
+           </td>
+          </tr>
+          <tr>
+           <td class=form_label_left>Channel:</td>
+           <td class=form_label_right>
+            <select size="1" name="wizardstep4_chan"> </select>
+           </td>
+          </tr>
+          <tr>
+           <td class=form_label_left>Mode:</td>
+           <td class=form_label_right><select size=1 name="wizardstep4_band" onChange="updateChan()">
+            <option value=0>2.4 GHz (B)</option>
+            <option value=1>2.4 GHz (G)</option>
+            <option value=2>2.4 GHz (B+G)</option>
+            <option value=7>2.4 GHz (N)</option>
+            <option value=9>2.4 GHz (G+N)</option>
+            <option value=10>2.4 GHz (B+G+N)</option>
+            </select>
+           </td>
+          </tr>
+          <tr>
+           <td class=form_label_left>Channel Width:</td>
+           <td class=form_label_right><select size="1" name="wizardstep4_chanwid" onChange="updateChanWidth()">
+            <option value="0">20M</option>
+            <option value="1">Auto 20/40M</option>
+            </select>
+           </td>
+          </tr>
+          <tr style="display:none">
+           <td class=form_label_left>Control Sideband:</td>
+           <td class=form_label_right><select size="1" name="wizardstep4_ctlband" onChange="updateChan_channebound()">
+            <option value="0">High</option>
+            <option value="1">Low</option>
+            </select>
+           </td>
+          </tr>
+          <SCRIPT>
+           <VWS_SCREEN (char*) webShowWlanDomChan[];>
+           updateChan();
+          </SCRIPT>
+         </tbody>
+        </table>
+        <table width="430" align="center" cellspacing="0" cellpadding="2" border="0" class="space">
+         <tbody>
+          <tr>
+           <td>&nbsp;</td>
+          </tr>
+          <tr>
+           <td id="t_rate" class="Item" colspan="2">
+            Wireless Security:
+           </td>
+          </tr>
+          <tr>
+           <td class="Item" colspan="2">
+            <p style="color:red">It is recommended strongly that you choose one of following options to enable security, and select WPA-PSK/WPA2-PSK AES encryption.
+            </p>
+           </td>
+          </tr>
+          <tr>
+           <tr>
+            <td class=form_label_left><input type="radio" value="0" checked name="wizardstep4_sec" onClick="encodeSelection()"></td>
+             <td class=form_label_right>Disable Security</td>
+           </tr>
+           <tr>
+            <td class=form_label_left><input type="radio" value="1" name="wizardstep4_sec" onClick="encodeSelection()"></td>
+ <td class=form_label_right>WPA-PSK/WPA2-PSK AES</td>
+           </tr>
+           <tr style="display:none">
+            <td class=form_label_left>Pre-Shared Key:</td>
+            <td class=form_label_right><select size="1" name="wizardstep4_pskFormat">
+             <option value=0 >ASCII</option>
+             <option value=1 >Hex(64 characters)</option>
+             </select>
+            </td>
+           </tr>
+           <tr>
+            <td class=form_label_left>Key:</td>
+            <td class=form_label_right><input type=text name="wizardstep4_pskpwd" size="25" maxlength="64"
+             <VWS_FUNCTION (void*)webShowWlanPSKStatus();>
+                  <VWS_SCREEN (char*) webShowWlanPSK[];>
+                  >(8-63 characters or 64 hex digits)
+            </td>
+           </tr>
+          </tr>
+         </tbody>
+        </table>
+        <table width="430" align="center" border="0" id="showReboot" class="space"
+        style="display: none;">
+        </table>
+        <br>
+       </td>
+      </tr>
+      <tr>
+       <td width="224" height="30" class="wizard_tail">
+        &nbsp;
+       </td>
+       <td width="276" align="right" class="wizard_tail">
+        <input type="submit" name="wizardstep4_back" value="Back">
+        &nbsp;
+        <input type="submit" name="wizardstep4_next" value="Next" onClick="return saveChanges()">
+        &nbsp;
+        <input type="hidden" name="submit.htm?wizard_step4_wifi.htm" value=<VWS_FUNCTION (void*)SendKeyCSRF();>>
+       </td>
+      </tr>
+     </tbody>
+    </table>
+   </td>
+  </tr>
+ </tbody>
+</table>
+</form>
+<br>
+<br>
+<br>
+<div class="loginBottom">
+</div>
+<div class="copywright">
+<VWS_FUNCTION (void*)WebShowCopyright();>
+</div>
+</div>
+<script>
+<VWS_SCREEN (char*) webShowWlanWizdConf[];>
+defPskLen = document.form2WizardStep4.wizardstep4_pskpwd.value.length;
+defPskFormat = document.form2WizardStep4.wizardstep4_pskFormat.selectedIndex;
+updateIputState();
+encodeSelection();
+</script>
+</body>
+</html>
+
+

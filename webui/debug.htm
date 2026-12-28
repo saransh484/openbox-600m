@@ -1,0 +1,115 @@
+<VWS_FUNCTION (void*)SendWebMetaStr();>
+<VWS_FUNCTION (void*)SendWebCssStr();>
+<title>Sardebug  & Portmirror</title>
+<script>
+function saveClick()
+{
+   	digit1 = getDigit(document.formdebug.vpi.value, 1);
+	if ( validateKey(document.formdebug.vpi.value) == 0 ||
+		(digit1 > 255 || digit1 < 0) ) {
+		alert("Invalid VPI value! You should set a value between 0-255.");
+		document.formdebug.vpi.focus();
+		return false;
+	}
+
+	digit2 = getDigit(document.formdebug.vci.value, 1);
+	if ( validateKey(document.formdebug.vci.value) == 0 ||
+		(digit2 > 65535 || ((digit2 != 0) && (digit2 < 32))) ) {
+		alert("Invalid VCI value! You should set a value between 32-65535.");
+		document.formdebug.vci.focus();
+		return false;
+	}
+     return true;
+}
+
+function modeselection()
+{
+  if (document.formdebug.portmirror[0].checked) {
+ 	document.formdebug.vpi.disabled=true;
+ 	document.formdebug.vci.disabled=true;
+ 	document.formdebug.direction.disabled=true;
+ 	
+  }
+  else {
+ 	document.formdebug.vpi.disabled=false;
+ 	document.formdebug.vci.disabled=false;
+ 	document.formdebug.direction.disabled=false;
+  }
+}
+
+</script>
+</head>
+
+<body>
+<blockquote>
+<h2><font color="#0000FF">Sardebug  & Portmirror</font></h2>
+
+<table border=0 width="500" cellspacing=4 cellpadding=0>
+<tr><font size=2>
+
+Sardebug feature is used to display the sar rx/tx packets on the CLI. <br>
+Portmirror feature is used to mirror the rx/tx packets  on specific channel. <br>
+VPI and VCI is optional, you can specify them or not. If enabled, the duplicated packets will be transfered to your local PC.
+
+</font></tr>
+
+<tr><hr size=1 noshade align=top></tr>
+<table>
+<form action="form2debug.cgi" method=POST name="formdebug">
+<tr>
+	<td><font size=2><b>Sardebug:</b></font></td>
+	<td><font size=2>
+<input type="radio" name="sardebug" value="0"  
+<VWS_SCREEN (char*)xscrnsardebugIsOFF[];>
+>Disable&nbsp;&nbsp;
+	<font></td>
+	<td><font size=2>
+<input type="radio" name="sardebug" value="1"  
+<VWS_SCREEN (char*)xscrnsardebugIsON[];>
+>Enable
+	</font></td>
+</tr>
+</table>
+<tr><hr size=1 noshade align=top></tr>
+<table>
+<tr>
+	<td><font size=2><b>Portmirror:&nbsp;&nbsp;</b></font></td>
+	<td><font size=2>
+<input type="radio" name="portmirror" value="0"  onClick="modeselection()" 
+<VWS_SCREEN (char*)xscrnmirrorIsOFF[];>
+>Disable&nbsp;&nbsp;
+	<font></td>
+	<td><font size=2>
+<input type="radio" name="portmirror" value="1"  onClick="modeselection()" 
+<VWS_SCREEN (char*)xscrnmirrorIsON[];>
+>Enable
+	</font></td>
+</tr>
+</table>
+<tr><td><font size=2><b>Direction: </b>
+<VWS_SCREEN (char*) xscrnmirrorDirection[];>
+</td></tr>
+
+<tr><td>
+	<font size=2><b> VPI: </b><input type ="text" name="vpi" size="5" maxlength="5" value ="
+<VWS_SCREEN (char*) xscrnVPI[];>
+"></font>
+	<font size=2><b> VCI: </b><input type ="text" name="vci" size="5" maxlength="5" value ="
+<VWS_SCREEN (char*) xscrnVCI[];>
+"></font>
+</td></tr>
+
+<tr><td>
+   <br>
+     <INPUT type="hidden" name="submit.htm?debug.htm" value=<VWS_FUNCTION (void*)SendKeyCSRF();>>
+     <input type="submit" value="Apply Changes" name="save" onClick="return saveClick()">&nbsp;&nbsp;
+        <input type="reset" value="Reset" name="reset">
+</td></tr>
+</form>
+</table>
+</blockquote>
+</body>
+</html>
+
+
+

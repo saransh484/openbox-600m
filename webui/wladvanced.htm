@@ -1,0 +1,630 @@
+<VWS_FUNCTION (void*)SendWebMetaStr();>
+<VWS_FUNCTION (void*)SendWebCssStr();>
+<title>Wireless Advanced Setting</title>
+
+<SCRIPT>
+//WPS was disabled automatically because WPS2.0 has some restrictions to enable WPS
+<VWS_SCREEN (char*) webShowWlanWSC_INIT1[];>
+var use40MValue=0;
+<VWS_FUNCTION (void*)webGetUse40MValue();>
+var coexistValue=0;
+<VWS_FUNCTION (void*)webGetCoexistenceValue();>
+
+var warn_msg1="WPS was disabled automatically because wireless mode setting could not be supported. " +
+				'You need go to Wireless/Basic page to modify settings to enable WPS.';
+var warn_msg2='WPS was disabled automatically because Radius Authentication could not be supported. ' +
+				'You need go to Wireless/Security page to modify settings to enable WPS.';
+var warn_msg3="PIN number was generated. You have to click \'Apply Changes\' button to make change effectively.";
+var warn_msg4='WPS was disabled automatically because WPS2.0 has some restrictions to enable WPS:<BR>' +
+				'1. Broadcast SSID must be enabled.(Setting is in Wireless/Advanced page)<br>' +
+				'2. The encryption of security must not be WEP or WPA-TKIP/WPA2-TKIP.(Setting is in Wireless/Security page)<br>' +
+				'3. If ACL mode is set to "Allow List", the list must not be empty.(Setting is in Wireless/Access Control page)';
+var disable_all=0;
+
+var band;
+function validateNum(str)
+{
+  for (var i=0; i<str.length; i++) {
+   	if ( !(str.charAt(i) >='0' && str.charAt(i) <= '9')) {
+		alert("Invalid value. It should be in decimal number (0-9).");
+		return false;
+  	}
+  }
+  return true;
+}
+function saveChanges()
+{
+  if ( validateNum(document.advanceSetup.fragThreshold.value) == 0 ) {
+  	document.advanceSetup.fragThreshold.focus();
+	return false;
+  }
+  num = parseInt(document.advanceSetup.fragThreshold.value);
+  if (document.advanceSetup.fragThreshold.value == "" || num < 256 || num > 2346) {
+  	alert('Invalid value of Fragment Threshold. Input value should be between 256-2346 in decimal.');
+  	document.advanceSetup.fragThreshold.focus();
+	return false;
+  }
+
+  if ( validateNum(document.advanceSetup.rtsThreshold.value) == 0 ) {
+  	document.advanceSetup.rtsThreshold.focus();
+	return false;
+  }
+  num = parseInt(document.advanceSetup.rtsThreshold.value);
+  if (document.advanceSetup.rtsThreshold.value=="" || num > 2347 || num < 1) {
+  	alert('Invalid value of RTS Threshold. Input value should be between 1-2347 in decimal.');
+  	document.advanceSetup.rtsThreshold.focus();
+	return false;
+  }
+
+  if ( validateNum(document.advanceSetup.beaconInterval.value) == 0 ) {
+  	document.advanceSetup.beaconInterval.focus();
+	return false;
+  }
+  num = parseInt(document.advanceSetup.beaconInterval.value);
+  if (document.advanceSetup.beaconInterval.value=="" || num < 20 || num > 1024) {
+  	alert('Invalid value of Beacon Interval. Input value should be between 20-1024 in decimal.');
+  	document.advanceSetup.beaconInterval.focus();
+	return false;
+
+  }
+  num = parseInt(document.advanceSetup.dtimInterval.value);
+  if (document.advanceSetup.dtimInterval.value=="" || num < 1 || num > 255) {
+  	alert('Invalid value of DTIM. Input value should be between 1-255 in decimal.');
+  	document.advanceSetup.dtimInterval.focus();
+	return false;
+
+  }
+
+  return true;
+}
+
+function disableRadioGroup (radioArrOrButton)
+{
+  if (radioArrOrButton.type && radioArrOrButton.type == "radio") {
+ 	var radioButton = radioArrOrButton;
+ 	var radioArray = radioButton.form[radioButton.name];
+  }
+  else
+ 	var radioArray = radioArrOrButton;
+ 	radioArray.disabled = true;
+ 	for (var b = 0; b < radioArray.length; b++) {
+ 	if (radioArray[b].checked) {
+ 		radioArray.checkedElement = radioArray[b];
+ 		break;
+	}
+  }
+  for (var b = 0; b < radioArray.length; b++) {
+ 	radioArray[b].disabled = true;
+ 	radioArray[b].checkedElement = radioArray.checkedElement;
+  }
+}
+
+function enableRadioGroup (radioArrOrButton)
+{
+  if (radioArrOrButton.type && radioArrOrButton.type == "radio") {
+ 	var radioButton = radioArrOrButton;
+ 	var radioArray = radioButton.form[radioButton.name];
+  }
+  else
+ 	var radioArray = radioArrOrButton;
+
+  radioArray.disabled = false;
+  radioArray.checkedElement = null;
+  for (var b = 0; b < radioArray.length; b++) {
+ 	radioArray[b].disabled = false;
+ 	radioArray[b].checkedElement = null;
+  }
+}
+
+function updateState()
+{
+	if (document.advanceSetup.wlanDisabled.value == "ON") {
+	document.advanceSetup.advWlanDisabled.checked = false;
+	}else{
+	document.advanceSetup.advWlanDisabled.checked = true;
+	}
+	if(document.advanceSetup.advDisableWPS.value == "OFF"){
+	document.advanceSetup.advDisableWPS.checked=true;
+	}else{
+	document.advanceSetup.advDisableWPS.checked=false;
+	}
+	if(document.advanceSetup.advDisablePIN.value == "ON"){
+	document.advanceSetup.advDisablePIN.checked=false;
+	}else{
+	document.advanceSetup.advDisablePIN.checked=true;
+	}
+	if(document.advanceSetup.advConfigured.value == "ON"){
+	document.advanceSetup.advConfigured.checked=false;
+	}else{
+	document.advanceSetup.advConfigured.checked=true;
+	}
+
+	if (false == document.advanceSetup.advWlanDisabled.checked) {
+	disableRadioGroup(document.advanceSetup.authType);
+	disableTextField(document.advanceSetup.fragThreshold);
+	disableTextField(document.advanceSetup.rtsThreshold);
+	disableTextField(document.advanceSetup.beaconInterval);
+	disableTextField(document.advanceSetup.dtimInterval);
+	disableTextField(document.advanceSetup.txRate);
+	disableRadioGroup(document.advanceSetup.hiddenSSID);
+	disableRadioGroup(document.advanceSetup.block);
+	disableRadioGroup(document.advanceSetup.BlockEth2Wir);
+	disableRadioGroup(document.advanceSetup.mc2uc);
+	disableRadioGroup(document.advanceSetup.aggregation);
+	disableRadioGroup(document.advanceSetup.shortGI);
+	disableRadioGroup(document.advanceSetup.coexistence);
+
+	disableCheckBox(document.advanceSetup.preamble);
+	disableCheckBox(document.advanceSetup.advTxpower);
+	disableCheckBox(document.advanceSetup.advDisableWPS);
+	disableCheckBox(document.advanceSetup.advDisablePIN);
+	disableCheckBox(document.advanceSetup.advConfigured);
+	return;
+	}
+
+    if(use40MValue == "0"){
+    disableRadioGroup(document.advanceSetup.coexistence);
+    }
+	if(false == document.advanceSetup.advDisableWPS.checked){
+	disableCheckBox(document.advanceSetup.advDisablePIN);
+	disableCheckBox(document.advanceSetup.advConfigured);
+	}
+	return;
+}
+
+function jumpToListPage()
+{
+	document.advanceSetup.setupListFlag.value = "1";
+	document.advanceSetup.submit();
+}
+
+function onClickAdvWlanEnable()
+{
+  if (document.advanceSetup.advWlanDisabled.checked == true) 
+  {
+  	document.advanceSetup.advWlanDisabled.value="OFF";//enable
+    enableRadioGroup(document.advanceSetup.authType);
+    enableTextField(document.advanceSetup.fragThreshold);
+    enableTextField(document.advanceSetup.rtsThreshold);
+    enableTextField(document.advanceSetup.beaconInterval);
+    enableTextField(document.advanceSetup.dtimInterval);
+    enableTextField(document.advanceSetup.txRate);
+    enableRadioGroup(document.advanceSetup.hiddenSSID);
+    enableRadioGroup(document.advanceSetup.block);
+    enableRadioGroup(document.advanceSetup.BlockEth2Wir);
+    enableRadioGroup(document.advanceSetup.mc2uc);
+    enableRadioGroup(document.advanceSetup.aggregation);
+    enableRadioGroup(document.advanceSetup.shortGI);
+    if(use40MValue == "0")
+    {
+        disableRadioGroup(document.advanceSetup.coexistence);
+    }
+    else
+    {
+        enableRadioGroup(document.advanceSetup.coexistence);
+    }
+    enableCheckBox(document.advanceSetup.preamble);
+    enableCheckBox(document.advanceSetup.advTxpower);
+    enableCheckBox(document.advanceSetup.advDisableWPS);
+	if(document.advanceSetup.advDisableWPS.value == "OFF")
+    {
+		enableCheckBox(document.advanceSetup.advDisablePIN);
+	    enableCheckBox(document.advanceSetup.advConfigured);
+	}
+	else
+	{
+		disableCheckBox(document.advanceSetup.advDisablePIN);
+	    disableCheckBox(document.advanceSetup.advConfigured);
+	}
+  }
+  else if(document.advanceSetup.advWlanDisabled.checked == false)
+  {
+  	document.advanceSetup.advWlanDisabled.value="ON";//disable
+    disableRadioGroup(document.advanceSetup.authType);
+    disableTextField(document.advanceSetup.fragThreshold);
+    disableTextField(document.advanceSetup.rtsThreshold);
+    disableTextField(document.advanceSetup.beaconInterval);
+    disableTextField(document.advanceSetup.dtimInterval);
+    disableTextField(document.advanceSetup.txRate);
+    disableRadioGroup(document.advanceSetup.hiddenSSID);
+    disableRadioGroup(document.advanceSetup.block);
+    disableRadioGroup(document.advanceSetup.BlockEth2Wir);
+    disableRadioGroup(document.advanceSetup.mc2uc);
+    disableRadioGroup(document.advanceSetup.aggregation);
+    disableRadioGroup(document.advanceSetup.shortGI);
+    disableRadioGroup(document.advanceSetup.coexistence);
+
+    disableCheckBox(document.advanceSetup.preamble);
+    disableCheckBox(document.advanceSetup.advTxpower);
+    disableCheckBox(document.advanceSetup.advDisableWPS);
+    disableCheckBox(document.advanceSetup.advDisablePIN);
+    disableCheckBox(document.advanceSetup.advConfigured);
+  }
+}
+function onClickAdvWPSEnable()
+{
+  if (disable_all || true == document.advanceSetup.advDisableWPS.disabled) {
+  	disableCheckBox(document.advanceSetup.advDisableWPS);
+  	disableCheckBox(document.advanceSetup.advDisablePIN);
+	disableCheckBox(document.advanceSetup.advConfigured);  
+	return;
+  }
+  
+  if(document.advanceSetup.advDisableWPS.checked == false || disable_all)
+  {
+  	disableCheckBox(document.advanceSetup.advDisablePIN);
+	disableCheckBox(document.advanceSetup.advConfigured);  
+  }else{
+	enableCheckBox(document.advanceSetup.advDisablePIN);
+	enableCheckBox(document.advanceSetup.advConfigured);
+  }
+  
+  if (document.advanceSetup.advDisableWPS.checked == true) 
+  {
+  	document.advanceSetup.advDisableWPS.value="OFF";//enable
+  }
+  //else if(document.advanceSetup.advDisableWPS.checked == false)
+  else
+  {
+  	document.advanceSetup.advDisableWPS.value="ON";//disable
+  }
+}
+function onClickAdvPinEnable()
+{
+  if (document.advanceSetup.advDisablePIN.checked == true) 
+  {
+  	document.advanceSetup.advDisablePIN.value="OFF";//disable
+  }
+  else if(document.advanceSetup.advDisablePIN.checked == false)
+  {
+  	document.advanceSetup.advDisablePIN.value="ON";// enable
+  }
+}
+function onClickAdvConfigEnable()
+{
+  if (document.advanceSetup.advConfigured.checked == true) 
+  {
+  	document.advanceSetup.advConfigured.value="OFF";//enable
+  }
+  else if(document.advanceSetup.advConfigured.checked == false)
+  {
+  	document.advanceSetup.advConfigured.value="ON";//disable
+  }
+}
+function coexistValueInit()
+{
+	if(coexistValue == "0")//disable
+    {
+	    document.advanceSetup.coexistence[0].checked = false;
+	    document.advanceSetup.coexistence[1].checked = true;
+	}
+	else//enable
+	{
+	    document.advanceSetup.coexistence[0].checked = true;
+	    document.advanceSetup.coexistence[1].checked = false;
+	}
+}
+</SCRIPT>
+<blockquote>
+
+<script language="JavaScript">
+	TabHeader="Wireless";
+	SideItem="Advanced Wireless";
+	HelpItem="wladvanced";
+</script>
+<script type='text/javascript'>
+	mainTableStart();
+	logo();
+	TopNav();
+	ThirdRowStart();
+	Write_Item_Images();
+	mainBodyStart();
+</script>
+
+<body>
+
+<form action="form2AdvanceSetup.cgi" method=POST name="advanceSetup">
+	<table id=box_header border=0 cellSpacing=0>
+		<tr>
+			<td class=topheader>Wireless Advanced Settings</td>
+		</tr>
+		
+		<tr>
+			<td class=content>
+			<p>This page helps you to setup advanced wireless features, include Fragment Threshold etc. </p>
+			</td>
+		</tr>
+		
+	</table>
+
+	<table id=body_header border=0 cellSpacing=0>
+		<tr>
+			<td class=topheader>Advanced Wireless Settings</td>
+		</tr>
+
+		<tr>
+			<td class=content align=center>
+				<table class=formarea border="0" cellpadding="0" cellspacing="0" width="450">
+					<tr>
+					<input type=hidden name="wlanDisabled" 
+					<VWS_SCREEN (char*) webShowWlanDISABLED[];>
+					>
+					</tr>
+
+					<tr style="display:none">
+						<td class=form_label_left>Authentication Type:&nbsp;</td>
+						<td class=form_label_right>
+							<input type="radio" name="authType" value=0 >Open System&nbsp;&nbsp;
+							<input type="radio" name="authType" value=1 >Shared Key&nbsp;&nbsp;
+							<input type="radio" name="authType" value=2 >Auto
+						</td>
+					</tr>
+					
+					<tr>
+						<td class=form_label_left>Enable Wireless :</td>   					
+						<td class=form_label_right><input type="checkbox" name="advWlanDisabled" 
+						<VWS_SCREEN (char*) webShowWlanDISABLED[];> 
+						onclick="onClickAdvWlanEnable()"></td>
+					</tr>
+					
+					<tr>
+						<td class=form_label_left>Fragment Threshold(256-2346) :</td>
+						<td class=form_label_right>
+							<input type="text" name="fragThreshold" size="10" maxlength="4" 
+				  <VWS_SCREEN (char*) webShowWlanFragThreshold[];>
+				  >
+						</td>
+					</tr>
+    
+					<tr>
+						<td class=form_label_left>RTS Threshold(1-2347) :</td>
+						<td class=form_label_right><input type="text" name="rtsThreshold" size="10" maxlength="4" 
+			  <VWS_SCREEN (char*) webShowWlanRtsThreshold[];>
+			  >
+						</td>
+					</tr>
+
+					<tr style="display:none">
+						<td class=form_label_left>Beacon Interval :</td>
+						<td class=form_label_right><input type="text" name="beaconInterval" size="10" maxlength="4" 
+			  <VWS_SCREEN (char*) webShowWlanBeaconInterval[];>
+			  >(20-1024 ms)</td>
+					</tr>
+
+					<tr style="display:none">
+						<td class=form_label_left>DTIM Interval :</td>
+						<td class=form_label_right><input type="text" name="dtimInterval" size="10" maxlength="3" 
+						<VWS_SCREEN (char*) webShowWlanDTIM_PERIOD[];>
+						>(1-255)</td>
+					</tr>
+
+					<tr style="display:none">
+						<td class=form_label_left>Data Rate :</b></td>
+						<td class=form_label_right><select size="1" name="txRate">
+						<SCRIPT>
+		<VWS_SCREEN (char*) webShowWlanAdvanInit1[];>
+
+	rate_mask = [15,1,1,1,1,2,2,2,2,2,2,2,2,4,4,4,4,4,4,4,4,8,8,8,8,8,8,8,8];
+	rate_name =["Auto","1M","2M","5.5M","11M","6M","9M","12M","18M","24M","36M","48M","54M", "MCS0", "MCS1",
+		"MCS2", "MCS3", "MCS4", "MCS5", "MCS6", "MCS7", "MCS8", "MCS9", "MCS10", "MCS11", "MCS12", "MCS13", "MCS14", "MCS15"];
+	mask=0;
+	if (auto)
+		txrate=0;
+	if (band & 1)
+		mask |= 1;
+	if ((band&2) || (band&4))
+		mask |= 2;
+	if (band & 8) {
+		if (rf_num == 2)
+			mask |= 12;	
+		else
+			mask |= 4;
+	}
+	defidx=0;
+	for (idx=0, i=0; i<=28; i++) {
+		if (rate_mask[i] & mask) {
+			if (i == 0)
+				rate = 0;
+			else
+				rate = (1 << (i-1));
+			if (txrate == rate)
+				defidx = idx;
+			document.write('<option value="' + i + '">' + rate_name[i] + '\n');
+			idx++;
+		}
+	}
+	document.advanceSetup.txRate.selectedIndex=defidx;
+
+						</SCRIPT>
+						</select>
+						</td>
+					</tr>
+					
+					<tr>
+						<td class=form_label_left>Preamble Type :</td>
+						<td class=form_label_right>
+							<select name="preamble" size="1">      		
+							<option value="0">Short Preamble</option>
+							<option value="1">Long Preamble</option>    		
+							</select>					
+						</td>
+					</tr>
+										
+					<tr>
+						<td class=form_label_left>Radio Power (Percent) :</td>
+						<td class=form_label_right>
+							<select name="advTxpower" size="1">
+							<option value="0">100%</option>        		
+							<option value="1">80%</option> 
+							<option value="2">50%</option> 
+							<option value="3">25%</option>
+							<option value="4">10%</option>
+							</select>					
+						</td>
+					</tr>
+					
+					<tr style="display:none">
+						<td class=form_label_left>Broadcast SSID :</td>
+						<td class=form_label_right>
+						<input type="radio" name="hiddenSSID" value=0>Enabled&nbsp;&nbsp;
+						<input type="radio" name="hiddenSSID" value=1>Disabled</td>
+					</tr>
+
+					<tr style="display:none">
+						<td class=form_label_left>Relay Blocking :</td>
+						<td class=form_label_right>
+						<input type="radio" name=block value=1>Enabled&nbsp;&nbsp;
+						<input type="radio" name=block value=0>Disabled</td>
+					</tr>
+
+					<tr style="display:none">
+						<td class=form_label_left>Ethernet to Wireless Blocking :</td>
+						<td class=form_label_right>
+						<input type="radio" name=BlockEth2Wir value=1>Enabled&nbsp;&nbsp;
+						<input type="radio" name=BlockEth2Wir value=0>Disabled</td>
+					</tr>
+
+					<tr style="display:none">
+						<td class=form_label_left>Wifi Multicast to Unicast :</td>
+						<td class=form_label_right>
+						<input type="radio" name=mc2uc value=1>Enabled&nbsp;&nbsp;
+						<input type="radio" name=mc2uc value=0>Disabled</td>
+					</tr>
+
+					<tr  style="display:none">
+						<td class=form_label_left>Aggregation :</td>
+						<td class=form_label_right>
+						<input type="radio" name=aggregation value=1>Enabled&nbsp;&nbsp;
+						<input type="radio" name=aggregation value=0>Disabled</td>
+					</tr>
+			   
+					<tr  style="display:none">
+						<td class=form_label_left>Short GI :</td>
+						<td class=form_label_right>
+						<input type="radio" name=shortGI value=1>Enabled&nbsp;&nbsp;
+						<input type="radio" name=shortGI value=0>Disabled</td>
+					</tr>
+
+					<tr id="ht2040_coexistence">
+						<td class=form_label_left>HT20/40 Coexistence :</td>
+						<td class=form_label_right>
+						<input type="radio" name=coexistence value=1>Enabled&nbsp;&nbsp;
+						<input type="radio" name=coexistence value=0>Disabled</td>
+					</tr>	    
+				</table>
+
+			</td>
+		</tr>
+	</table>
+
+	<table id=body_header border=0 cellSpacing=0>
+		<tr>
+			<td class=topheader>WPS Setup</td>
+		</tr>
+
+		<tr>
+			<td class=content align=center>
+				<table class=formarea border="0" cellpadding="0" cellspacing="0" width="450">
+					<tr>
+						<td class=form_label_left>PIN of the router :</td>   					
+						<td class=form_label_right>
+						<VWS_SCREEN (char*) webShowWlanWSC_LOCAL_PIN[];>
+						</td>
+					</tr>
+					<script>
+					<VWS_SCREEN (char*) webShowWlanWSC_WLANMODE[];>
+
+					if (mode == 0 || mode == 3)
+						disable_all = check_wps_enc(encrypt, enable1x, wpa_auth);
+					if (disable_all == 0 && isWPSLimit == 1){
+						disable_all = 4;
+					}else{
+						disable_all = check_wps_wlanmode(mode, is_adhoc);
+					}
+					</script>
+					<tr>
+						<td class=form_label_left>Enable WPS :</td>   					
+						<td class=form_label_right><input type="checkbox" name="advDisableWPS" 
+						<VWS_SCREEN (char*) webShowWlanWSC_DISABLED[];> 
+						onclick="onClickAdvWPSEnable()"></td>
+					</tr>
+					<tr>
+						<td class=form_label_left>Disable PIN :</td>   					
+						<td class=form_label_right><input type="checkbox" name="advDisablePIN" 
+						<VWS_SCREEN (char*) webShowWlanWSC_Pin_DISABLED[];> 
+						onclick="onClickAdvPinEnable()"></td>
+					</tr>
+					<tr>
+						<td class=form_label_left>Keep current configuration :</td>   					
+						<td class=form_label_right><input type="checkbox" name="advConfigured" 
+						<VWS_SCREEN (char*) webShowWlanWSC_CONFIG[];> 
+						onclick="onClickAdvConfigEnable()"></td>			
+						</td>
+					</tr>															
+				</table>
+			</td>
+		</tr>
+	<script>
+		if (disable_all) {
+			document.write("<font size=2><em>");
+			if (disable_all == 1)
+				document.write(warn_msg1);
+			else if (disable_all == 2)
+				document.write(warn_msg2);
+			else if (disable_all == 4)
+				document.write(warn_msg4);
+		}
+	</script>
+	</table>
+
+
+	<table id=body_header border=0 cellSpacing=0>
+		<tr>
+			<td class=topheader>Access Control List</td>
+		</tr>
+
+		<tr>
+			<td class=content>
+				<table class=formarea border="0" cellpadding="0" cellspacing="0" width="450">
+					<tr>
+						<td>
+							<input type="button" value="ACL Setup" onclick="jumpToListPage()" name="setupList">
+						</td>
+						<td style="display:none">
+							<input type="text" value="0" name="setupListFlag">
+						</td>
+					</tr> 
+				</table>
+			</td>
+		</tr>
+	</table>
+
+
+	<p align=center>
+	<input type="submit" value="Apply Changes" name="save" onClick="return saveChanges()">&nbsp;&nbsp;
+	<INPUT TYPE="hidden" NAME="submit.htm?wladvanced.htm" VALUE=<VWS_FUNCTION (void*)SendKeyCSRF();>>
+	</p>
+	<script>
+	<VWS_SCREEN (char*) webShowWlanAdvanInit2[];>
+
+	<VWS_SCREEN (char*) webShowWlanAdvTx_Power[];>
+	<VWS_SCREEN (char*) webShowWlanAdvPreamble[];>
+	coexistValueInit();
+	updateState();
+	onClickAdvWPSEnable();
+	</script>
+</form>
+
+<script type='text/javascript'>
+	mainBodyEnd();
+	ThirdRowEnd();
+	Footer()
+	mainTableEnd()
+</script>
+
+</blockquote>
+</body>
+
+</html>
+
+

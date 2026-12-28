@@ -1,0 +1,279 @@
+<VWS_FUNCTION (void*)SendWebMetaStr();>
+<VWS_FUNCTION (void*)SendWebCssStr();>
+<title>Wi-Fi Protected Setup</title>
+<script>
+<VWS_SCREEN (char*) webShowWlanWSC_INIT1[];>
+
+var warn_msg1='WPS was disabled automatically because wireless mode setting could not be supported. ' +
+       'You need go to Wireless/Basic page to modify settings to enable WPS.';
+var warn_msg2='WPS was disabled automatically because Radius Authentication could not be supported. ' +
+       'You need go to Wireless/Security page to modify settings to enable WPS.';
+var warn_msg3="PIN number was generated. You have to click \'Apply Changes\' button to make change effectively.";
+var warn_msg4='WPS was disabled automatically because WPS2.0 has some restrictions to enable WPS:<BR>' +
+       '1. Broadcast SSID must be enabled.(Setting is in Wireless/Advanced page)<br>' +
+       '2. The encryption of security must not be WEP or WPA-TKIP/WPA2-TKIP.(Setting is in Wireless/Security page)<br>' +
+       '3. If ACL mode is set to "Allow List", the list must not be empty.(Setting is in Wireless/Access Control page)';
+var disable_all=0;
+
+function triggerPBCClicked()
+{
+ return true;
+}
+
+function triggerPINClicked()
+{
+ return(saveChangesWPS(document.formWsc));
+}
+
+function compute_pin_checksum(val)
+{
+    var accum = 0;
+    var code = parseInt(val)*10;
+
+    accum += 3 * (parseInt(code / 10000000) % 10);
+    accum += 1 * (parseInt(code / 1000000) % 10);
+    accum += 3 * (parseInt(code / 100000) % 10);
+    accum += 1 * (parseInt(code / 10000) % 10);
+    accum += 3 * (parseInt(code / 1000) % 10);
+    accum += 1 * (parseInt(code / 100) % 10);
+    accum += 3 * (parseInt(code / 10) % 10);
+    accum += 1 * (parseInt(code / 1) % 10);
+    var digit = (parseInt(accum) % 10);
+    return ((10 - digit) % 10);
+}
+
+function genPinClicked()
+{
+    var num_str="1";
+    var rand_no;
+    var num;
+
+    while (num_str.length != 7) {
+     rand_no = Math.random()*1000000000;
+     num = parseInt(rand_no, 10);
+     num = num%10000000;
+     num_str = num.toString();
+    }
+
+    num = num*10 + compute_pin_checksum(num);
+    num = parseInt(num, 10);
+    document.formWsc.elements["localPin"].value = num;
+    alert(warn_msg3);
+}
+
+function validate_pin_code(code)
+{
+    var accum=0;
+
+    accum += 3 * (parseInt(code / 10000000) % 10);
+    accum += 1 * (parseInt(code / 1000000) % 10);
+    accum += 3 * (parseInt(code / 100000) % 10);
+    accum += 1 * (parseInt(code / 10000) % 10);
+    accum += 3 * (parseInt(code / 1000) % 10);
+    accum += 1 * (parseInt(code / 100) % 10);
+    accum += 3 * (parseInt(code / 10) % 10);
+    accum += 1 * (parseInt(code / 1) % 10);
+    return (0 == (accum % 10));
+}
+
+function IgnoreChar(str1, ch)
+{
+    var ResultStr = "" ;
+    var Temp=str1.split(ch);
+    for (i = 0; i < Temp.length; i++){
+        ResultStr +=Temp[i];
+    }
+    return ResultStr;
+}
+
+function saveChangesWPS(form)
+{
+    ret = check_pin_code(form.elements["localPin"].value);
+    if (ret == 1) {
+     alert('Invalid PIN length! The device PIN is usually four or eight digits long.');
+     form.localPin.focus();
+     return false;
+    }
+    else if (ret == 2) {
+     alert('Invalid PIN! The device PIN must be numeric digits.');
+     form.localPin.focus();
+     return false;
+    }
+    else if (ret == 3) {
+     alert('Invalid PIN! Checksum error.');
+     form.localPin.focus();
+     return false;
+    }
+     return true;
+}
+function updateState()
+{
+ if (document.formWsc.wlanDisabled.value == "ON") {
+ disableTextField(document.formWsc.disableWPS);
+ disableTextField(document.formWsc.localPin);
+ disableButton(document.formWsc.genPIN);
+ disableButton(document.formWsc.triggerPBC);
+ disableButton(document.formWsc.save);
+ disableButton(document.formWsc.reset);
+ disableTextField(document.formWsc.peerPin);
+ disableButton(document.formWsc.setPIN);
+   }
+}
+function checkWPSstate(form)
+{
+    if (disable_all) {
+     disableCheckBox(form.elements["disableWPS"]);
+     disableButton(form.elements["save"]);
+     disableButton(form.elements["reset"]);
+    }
+    if (disable_all || form.elements["disableWPS"].checked) {
+      disableTextField(form.elements["localPin"]);
+      disableTextField(form.elements["peerPin"]);
+      disableButton(form.elements["setPIN"]);
+     disableButton(form.elements["triggerPIN"]);
+     disableButton(form.elements["triggerPBC"]);
+     disableButton(form.elements["genPIN"]);
+     }
+    else {
+     enableTextField(form.elements["localPin"]);
+     enableTextField(form.elements["peerPin"]);
+      enableButton(form.elements["setPIN"]);
+     enableButton(form.elements["genPIN"]);
+     enableButton(form.elements["triggerPIN"]);
+     enableButton(form.elements["triggerPBC"]);
+    }
+    disableRadioGroup(form.elements["config"]);
+    return true;
+}
+function check_pin_code(str)
+{
+ var i;
+ var code_len;
+ code_len = str.length;
+ if (code_len != 8 && code_len != 4)
+  return 1;
+ for (i=0; i<code_len; i++) {
+  if ((str.charAt(i) < '0') || (str.charAt(i) > '9'))
+   return 2;
+ }
+ if (code_len == 8) {
+  var code = parseInt(str, 10);
+  if (!validate_pin_code(code))
+   return 3;
+  else
+   return 0;
+ }
+ else
+  return 0;
+}
+function setPinClicked(form)
+{
+ var ret;
+ var i;
+ var str;
+ var new_str=new Array();
+ var real_len=0;
+ var final_str;
+ var patrn;
+ var code_len;
+ if(form.elements["peerPin"].disabled == true)
+ {
+  alert('The device PIN is disabled.');
+  return false;
+ }
+ ret = check_pin_code(form.elements["peerPin"].value);
+ if (ret == 1) {
+  alert('Invalid Enrollee PIN length! The device PIN is usually four or eight digits long.');
+  form.peerPin.focus();
+  return false;
+ }
+ else if (ret == 2) {
+  alert('Invalid Enrollee PIN! Enrollee PIN must be numeric digits.');
+  form.peerPin.focus();
+  return false;
+ }
+ else if (ret == 3) {
+  if ( !confirm('Checksum failed! Use PIN anyway? ') ) {
+   form.peerPin.focus();
+   return false;
+    }
+ }
+ return true;
+}
+</script>
+</head>
+<body>
+<blockquote>
+<script language="JavaScript">
+ TabHeader="Wireless";
+ SideItem="WPS";
+ HelpItem="Wps";
+</script>
+<script type='text/javascript'>
+ mainTableStart();
+ logo();
+ TopNav();
+ ThirdRowStart();
+ Write_Item_Images();
+ mainBodyStart();
+</script>
+<form action=form2Wsc.cgi method=POST name="formWsc">
+ <table id=box_header border=0 cellSpacing=0>
+  <tr>
+   <td class=topheader>
+    Add WPS Client
+   </td>
+  </tr>
+  <tr>
+   <td class=content>
+    <p>
+      Through this process, You can easily add wireless clients to the network without the need for any specific configuration, such as SSID, security mode or password.
+    </p>
+   </td>
+  </tr>
+ </table>
+ <table id=body_header border=0 cellSpacing=0>
+ <tr>
+  <td class=topheader>
+   Select:
+  </td>
+ </tr>
+ <tr>
+  <td class=content align=center>
+   <table class=formarea border="0" cellpadding="0" cellspacing="0" width=100%>
+    <tr>
+     <td>
+      <input type="radio" value="enable" name="pinmode" checked>PIN Mode
+     </td>
+    </tr>
+    <tr>
+     <td width="60%" style="padding-left:25px;">If your card supports WPS, please click "Generate PIN code", and input PIN Code here. </td>
+     <td width="5%"></td>
+     <td>
+      <span>Entry PIN of wireless NIC:</span>
+      <input type="text" name="peerPin" size="12" maxlength="8" value="">
+     </td>
+    </tr>
+   </table>
+  </td>
+ </tr>
+ </table>
+ <p align=center>
+ <input type="submit" value="Start PIN" name="setPIN" onClick="return setPinClicked(document.formWsc)">
+ </p>
+ <INPUT TYPE="hidden" NAME="submit.htm?wlwps_step1.htm" VALUE=<VWS_FUNCTION (void*)SendKeyCSRF();>>
+</form>
+<script>
+<VWS_SCREEN (char*) webShowWlanPeerPin_INIT[];>
+</script>
+<script type='text/javascript'>
+ mainBodyEnd();
+ ThirdRowEnd();
+ Footer();
+ mainTableEnd();
+</script>
+</blockquote>
+</body>
+</html>
+
+

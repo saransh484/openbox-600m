@@ -1,0 +1,29 @@
+<VWS_FUNCTION (void*)SendWebMetaStr();>
+<VWS_FUNCTION (void*)SendWebCssStr();>
+<meta http-equiv="refresh" content="60">
+<title>Statistics</title>
+</head>
+<body onload="renderChart()">
+<blockquote>
+<script>TabHeader="Status";SideItem="Statistics";HelpItem="";</script>
+<script>mainTableStart();logo();TopNav();ThirdRowStart();Write_Item_Images();mainBodyStart();</script>
+<table id=body_header border=0 cellspacing=0>
+<tr><td class=topheader>Statistics</td></tr>
+<tr><td class=content><div id="statsChart"></div>
+<table id=statsTbl class=formlisting border=0>
+<tr class=form_label_row><td>Interface</td><td>Rx pkt</td><td>Rx err</td><td>Rx drop</td><td>Tx pkt</td><td>Tx err</td><td>Tx drop</td></tr>
+<tr class=form_label_row><td>LAN1</td>
+<VWS_SCREEN (char*) xscrnShowLanItfStatsRxPkt[];>
+<VWS_SCREEN (char*) xscrnShowLanItfStatsRxErr[];>
+<VWS_SCREEN (char*) xscrnShowLanItfStatsRxDrop[];>
+<VWS_SCREEN (char*) xscrnShowLanItfStatsTxPkt[];>
+<VWS_SCREEN (char*) xscrnShowLanItfStatsTxErr[];>
+<VWS_SCREEN (char*) xscrnShowLanItfStatsTxDrop[];>
+</tr>
+<tr class=form_label_row><td>LAN2</td></tr>
+<VWS_FUNCTION (void*)showItfLAN3LAN4();>
+<VWS_FUNCTION (void*)showItfStatsTable();>
+</table></td></tr></table>
+<p align=center><input type="button" value="Refresh" onclick="window.location.href='stats.htm'"></p>
+<script>mainBodyEnd();ThirdRowEnd();Footer();mainTableEnd();</script>
+</blockquote></body></html>

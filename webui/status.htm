@@ -1,0 +1,82 @@
+<VWS_FUNCTION (void*)SendWebMetaStr();>
+<VWS_FUNCTION (void*)SendWebCssStr();>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="60;url=status.htm">
+<title>Device Status</title>
+<script>
+function modifyClick(u){window.open(u,'Status_Modify','width=600,height=400,resizable=yes,scrollbars=yes');}
+function submitPPPoe(f,n,c){f.pppoenum.value=n;f.connect.value=c;f.submit();}
+function decorateStatus(){
+var m=[["kModel","sModel"],["kUptime","sUptime"],["kLanIp","sLanIp"],["kSsid","sSsid"],["kChan","sChan"],["kWlan","sWlan"]],i,s,d;
+for(i=0;i<6;i++){s=document.getElementById(m[i][1]);d=document.getElementById(m[i][0]);if(s&&d)d.textContent=s.textContent.trim()||"-";}
+var c=document.querySelectorAll("#wanTbl td");
+for(i=0;i<c.length;i++){var v=c[i].textContent.trim(),t=v.toLowerCase();if(t=="up"||t=="connected"||t=="enabled"||t=="link up")c[i].innerHTML='<span class="pill pill-ok">'+v+'</span>';else if(t=="down"||t=="disconnected"||t=="disabled")c[i].innerHTML='<span class="pill pill-err">'+v+'</span>';}
+}
+</script>
+</head>
+<body onload="decorateStatus()">
+<blockquote>
+<script>TabHeader="Status";SideItem="Device Info";HelpItem="";</script>
+<script>mainTableStart();logo();TopNav();ThirdRowStart();Write_Item_Images();mainBodyStart();</script>
+
+<div class="kpi-grid">
+  <div class="kpi"><div class="kpi-label">Model</div><div class="kpi-val" id="kModel">-</div><div class="kpi-sub">RTL8196E &middot; 2M/8M</div></div>
+  <div class="kpi"><div class="kpi-label">Uptime</div><div class="kpi-val" id="kUptime">-</div><div class="kpi-sub">Auto-refresh 60s</div></div>
+  <div class="kpi"><div class="kpi-label">LAN Gateway</div><div class="kpi-val mono" id="kLanIp">-</div><div class="kpi-sub">Local network</div></div>
+  <div class="kpi"><div class="kpi-label">Wi-Fi SSID</div><div class="kpi-val" id="kSsid">-</div><div class="kpi-sub"><span id="kWlan">-</span> &middot; Ch <span id="kChan">-</span></div></div>
+</div>
+
+<table id="body_header" border="0" cellspacing="0">
+  <tr><td class="topheader">System</td></tr>
+  <tr><td class="content"><table class="formlisting">
+    <tr><td class="form_label_left">Product Name</td><td id="sModel"><VWS_SCREEN (char*) xscrnModel0[];></td></tr>
+    <tr><td class="form_label_left">Uptime</td><td id="sUptime"><VWS_SCREEN (char*) xscrnSysUpTime[];></td></tr>
+    <tr><td class="form_label_left">Date / Time</td><td><VWS_SCREEN (char*) showNtpLocalTimeHttp[];></td></tr>
+  </table></td></tr>
+</table>
+
+<table id="body_header" border="0" cellspacing="0">
+  <tr><td class="topheader">LAN &amp; DNS</td></tr>
+  <tr><td class="content"><table class="formlisting">
+    <tr><td class="form_label_left">IP Address</td><td class="mono" id="sLanIp"><VWS_SCREEN (char*)xscrnLanIPAddr[];></td></tr>
+    <tr><td class="form_label_left">Subnet Mask</td><td class="mono"><VWS_SCREEN (char*)xscrnLanSubnetMask[];></td></tr>
+    <tr><td class="form_label_left">DHCP Server</td><td><VWS_SCREEN (char*)xscrnShowDhcpSServer[];></td></tr>
+    <tr><td class="form_label_left">MAC Address</td><td class="mono"><VWS_SCREEN (char*)xscrnMacAddress[];></td></tr>
+    <tr><td class="form_label_left">DNS Mode</td><td><VWS_SCREEN (char*) xscrnShowDnsMode[];></td></tr>
+    <tr><td class="form_label_left">DNS Servers</td><td class="mono"><VWS_SCREEN (char*) xscrnShowDnsServers[];></td></tr>
+  </table></td></tr>
+</table>
+
+<table id="body_header" border="0" cellspacing="0">
+  <tr><td class="topheader">Wireless (2.4 GHz)</td></tr>
+  <tr><td class="content"><table class="formlisting">
+    <tr><td class="form_label_left">Wireless</td><td id="sWlan"><VWS_SCREEN (char*)xscrnShowWlanState[];></td></tr>
+    <tr><td class="form_label_left">Mode</td><td><VWS_SCREEN (char*)xscrnShowWlanMode[];></td></tr>
+    <tr><td class="form_label_left">SSID</td><td id="sSsid"><VWS_SCREEN (char*)xscrnShowWlanSSID[];></td></tr>
+    <tr><td class="form_label_left">Encryption</td><td><VWS_SCREEN (char*)xscrnShowWlanEnc[];></td></tr>
+    <tr><td class="form_label_left">Channel</td><td id="sChan"><VWS_SCREEN (char*)xscrnShowWlanChan[];></td></tr>
+    <tr><td class="form_label_left">Broadcast SSID</td><td><VWS_SCREEN (char*)xscrnShowWlanBSSID[];></td></tr>
+    <tr><td class="form_label_left">WPS</td><td><VWS_SCREEN (char*)xscrnShowWlanWPS[];></td></tr>
+    <tr><td class="form_label_left">Repeater Status</td><td><VWS_SCREEN (char*)xscrnShowWlanRepeaterStatus[];></td></tr>
+  </table></td></tr>
+</table>
+
+<form action="form2WebRefresh.cgi" method="POST" name="status">
+<input type="hidden" name="pppoenum" value="">
+<table id="body_header" border="0" cellspacing="0">
+  <tr><td class="topheader">WAN Configuration</td></tr>
+  <tr><td class="content"><div class="tbl-wrap"><table id="wanTbl" class="formlisting">
+    <tr class="form_label_row">
+      <td>Interface</td><td>Protocol</td><td>IP Address</td><td>Gateway</td><td>DNS</td><td>MAC Address</td><td>Status</td>
+    </tr>
+    <VWS_FUNCTION (void*)showWanStateTable();>
+  </table></div></td></tr>
+</table>
+<input type="hidden" name="submit.htm?status.htm" value=<VWS_FUNCTION (void*)SendKeyCSRF();>>
+<div style="text-align:right;margin-top:6px"><input type="submit" value="Refresh Status" name="refresh"></div>
+</form>
+
+<script>mainBodyEnd();ThirdRowEnd();Footer();mainTableEnd();</script>
+</blockquote>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<VWS_FUNCTION (void*)SendWebMetaStr();>
+<VWS_FUNCTION (void*)SendWebCssStr();>
+<title>Autoboot</title>
+<script>
+var wtime=1;
+function stop()
+{
+   clearTimeout(id); 
+}
+function start() 
+{ 
+   wtime--;
+   if (wtime >= 0)
+   { 
+      id=setTimeout("start()",100);
+   }
+   if (wtime == 0)
+   { 
+      window.open( 
+<VWS_FUNCTION (void*)httpMgmtIPAddrUrlIndex();>
+,target="_parent");
+   }
+}
+</script>
+</head>
+<body onLoad="start();" onUnload="stop();">
+<blockquote>
+
+</body></html>
+
+

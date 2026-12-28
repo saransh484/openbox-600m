@@ -1,0 +1,15 @@
+# Personal router dumps — NEVER commit (contain unique MACs, RF cal, Wi-Fi/admin config)
+backup/
+*.bin
+
+# Original vendor firmware & unmodified extracted stock UI (keep local only)
+DIR-600M C1.img
+webui_stock/
+webui_raw.txt
+
+# Local/temporary artifacts
+__pycache__/
+*.pyc
+*.log
+.DS_Store
+Thumbs.db

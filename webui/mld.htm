@@ -1,0 +1,212 @@
+<VWS_FUNCTION (void*)SendWebMetaStr();>
+<VWS_FUNCTION (void*)SendWebCssStr();>
+<title>IGMP Proxy Configuration </title>
+
+<SCRIPT>
+
+function disableRadioGroup (radioArrOrButton)
+{
+  if(!radioArrOrButton)
+      return;
+      
+  if (radioArrOrButton.type && radioArrOrButton.type == "radio") {
+        var radioButton = radioArrOrButton;
+        var radioArray = radioButton.form[radioButton.name];
+  }
+  else
+        var radioArray = radioArrOrButton;
+        radioArray.disabled = true;
+        for (var b = 0; b < radioArray.length; b++) {
+        if (radioArray[b].checked) {
+                radioArray.checkedElement = radioArray[b];
+                break;
+        }
+  }
+  for (var b = 0; b < radioArray.length; b++) {
+        radioArray[b].disabled = true;
+        radioArray[b].checkedElement = radioArray.checkedElement;
+  }
+}
+
+function enableRadioGroup (radioArrOrButton)
+{
+  if(!radioArrOrButton)
+      return;
+
+  if (radioArrOrButton.type && radioArrOrButton.type == "radio") {
+        var radioButton = radioArrOrButton;
+        var radioArray = radioButton.form[radioButton.name];
+  }
+  else
+        var radioArray = radioArrOrButton;
+
+  radioArray.disabled = false;
+  radioArray.checkedElement = null;
+  for (var b = 0; b < radioArray.length; b++) {
+        radioArray[b].disabled = false;
+        radioArray[b].checkedElement = null;
+  }
+}
+
+function disableTextField (field) {
+	if(!field)
+		return;
+	if (document.all || document.getElementById)
+		field.disabled = true;
+	else {
+		field.oldOnFocus = field.onfocus;
+		field.onfocus = skip;
+	}
+}
+function enableTextField (field) {
+	if(!field)
+		return;
+	if (document.all || document.getElementById)
+		field.disabled = false;
+	else {
+		field.onfocus = field.oldOnFocus;
+	}
+}
+
+function resetClick()
+{
+	if (initIgmpDisable){
+		disableTextField(document.mld.robustCount);
+		disableTextField(document.mld.queryIntvl);
+		disableTextField(document.mld.queryRespIntvl);
+		disableTextField(document.mld.LastQueryInt);
+	}
+	else{
+		enableTextField(document.mld.robustCount);
+		enableTextField(document.mld.queryIntvl);
+		enableTextField(document.mld.queryRespIntvl);
+		enableTextField(document.mld.LastQueryInt);
+	}
+}
+
+function proxySelection()
+{
+	if (document.mld.proxy[0].checked) {
+		
+		disableTextField(document.mld.robustCount);
+		disableTextField(document.mld.queryIntvl);
+		disableTextField(document.mld.queryRespIntvl);
+		disableTextField(document.mld.LastQueryInt);
+	}
+	else {
+		enableTextField(document.mld.robustCount);
+		enableTextField(document.mld.queryIntvl);
+		enableTextField(document.mld.queryRespIntvl);
+		enableTextField(document.mld.LastQueryInt);
+	}
+}
+
+function validateKey(str)
+{
+   for (var i=0; i<str.length; i++) {
+   if ( (str.charAt(i) >= '0' && str.charAt(i) <= '9') || (str.charAt(i) == '.' ) )
+			continue;
+	return 0;
+  }
+  return 1;
+}
+
+function checkPS(num)
+{
+	if (num.value=="") {
+		alert("Empty!");
+		num.value = num.defaultValue;
+		num.focus();
+		return 0;
+	}
+	if ( validateKey( num.value ) == 0 ) {
+		alert("Invalid Characters，should be digit (0-9).");
+		num.value = num.defaultValue;
+		num.focus();
+		return 0;
+	}
+	return 1;
+}
+
+function saveChanges()
+{
+	if(!checkPS(document.mld.robustCount))
+	{
+		return false;
+	}
+
+	if(!checkPS(document.mld.queryIntvl))
+	{
+		return false;
+	}
+
+	if(!checkPS(document.mld.queryRespIntvl))
+	{
+		return false;
+	}
+
+	if(!checkPS(document.mld.LastQueryInt))
+	{
+		return false;
+	}
+	
+	d1 = getDigit(document.mld.queryIntvl.value, 1);
+	d2 = getDigit(document.mld.queryRespIntvl.value, 1);
+	if ((d1*1000) < d2) {
+		alert("Query Interval should be larger than Response Interval.");
+		return false;
+	}
+
+	return true;
+}
+
+</SCRIPT>
+</head>
+
+<body topmargin="0" leftmargin="0" marginwidth="0" marginheight="0" alink="#000000" link="#000000" vlink="#000000">
+<blockquote>
+<h2><font color="#0000FF">MLD Configuration</font></h2>
+<form action="form2MLD.cgi" method=POST name="mld">
+<table border=0 width="500" cellspacing=4 cellpadding=0>
+  <tr><font size=2>
+  	MLD Proxy and Snooping can be configured here.
+  </tr>
+  <tr><hr size=1 noshade align=top></tr>
+
+  <tr>
+      <td width="30%"><font size=2><b>MLD proxy:</b></td>
+      <td width="35%">
+      	<input type="radio" value="0" name="proxy"  
+<VWS_SCREEN (char*)xscrnMldPrxyIsDisabled[];>
+ onClick="proxySelection()">Disable&nbsp;&nbsp;
+     	<input type="radio" value="1" name="proxy" 
+<VWS_SCREEN (char*)xscrnMldPrxyIsEnabled[];>
+ onClick="proxySelection()">Enable
+      </td>
+  </tr>
+  
+<VWS_SCREEN (char*) xscrnMldIsSnoopingAllow[];>
+<VWS_SCREEN (char*) xscrnMldRobustConunt[];> 
+<VWS_SCREEN (char*) xscrnMldQueryIntvl[];> 
+<VWS_SCREEN (char*) xscrnMldQueryRespIntvl[];> 
+<VWS_SCREEN (char*) xscrnMldLastListenerQueryIntvl[];> 
+
+</table>
+  <br>
+
+  	   <INPUT TYPE="hidden" NAME="submit.htm?mld.htm" VALUE=<VWS_FUNCTION (void*)SendKeyCSRF();>>
+      <input type="submit" value="Apply Changes" name="save" 
+  <VWS_SCREEN (char*) xscrnMldSaveChangesFunc[];> 
+  >&nbsp;&nbsp;
+      <input type="reset" value="Cancel" name="reset" onClick="resetClick()">
+<script>
+	initIgmpDisable = document.mld.proxy[0].checked;
+	proxySelection();
+</script>
+</form>
+</blockquote>
+</body>
+
+</html>
+
+

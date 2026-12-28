@@ -1,0 +1,1172 @@
+<VWS_FUNCTION (void*)SendWebMetaStr();>
+<VWS_FUNCTION (void*)SendWebCssStr();>
+<title>AP IPV6 Setup </title>
+<SCRIPT>
+
+<VWS_FUNCTION (void*)ipv6ConnType();>
+<VWS_FUNCTION (void*)ipv4ConnType();>
+
+<VWS_FUNCTION (void*)dslite_mode_display();>
+
+<VWS_FUNCTION (void*)lanv6_automode();>
+var lastconntype;
+
+function idleTimeEnabled()
+{
+  document.getElementById('idletime_label').style.display = '';
+  document.getElementById('idletime_text').style.display = '';
+}
+
+function idleTimeDisabled()
+{
+  document.getElementById('idletime_label').style.display = 'none';
+  document.getElementById('idletime_text').style.display = 'none';
+}
+
+function displayPppoe(){
+ if (document.ipv6setting.pppoe_contype.value == 0)
+ {
+  idleTimeDisabled();
+ }
+ else if(document.ipv6setting.pppoe_contype.value == 1)
+ {
+  idleTimeEnabled();
+  enableTextField(document.ipv6setting.pppoe_idletime);
+  if(document.ipv6setting.pppoe_idletime.value == "0")
+  {
+   document.ipv6setting.pppoe_idletime.value = "5";
+  }
+ }
+ else if(document.ipv6setting.pppoe_contype.value == 2)
+ {
+  idleTimeDisabled();
+ }
+}
+
+function pppoe_contypechang()
+{
+ with(document.ipv6setting)
+ {
+  if(pppoe_contype.value == 0)
+  {
+    pppoe_cntbtn.disabled = true;
+    pppoe_discntbtn.disabled = true;
+    idleTimeDisabled();
+  }
+  else if(pppoe_contype.value == 1)
+  {
+    pppoe_cntbtn.disabled = true;
+    pppoe_discntbtn.disabled = true;
+    idleTimeEnabled();
+    enableTextField(pppoe_idletime);
+    if(pppoe_idletime.value == "0")
+    {
+     pppoe_idletime.value = "5";
+    }
+  }
+  else if(pppoe_contype.value == 2)
+  {
+    if(wanPPPoeConnection.value == 0) {
+        pppoe_cntbtn.disabled=false;
+        pppoe_discntbtn.disabled=true;
+     }
+    else {
+        pppoe_cntbtn.disabled=true;
+        pppoe_discntbtn.disabled=false;
+     }
+    idleTimeDisabled();
+  }
+ }
+}
+
+function pppoe_btn_Connect()
+{
+ with(document.ipv6setting)
+ {
+  pppoe_cntbtn.disabled = true;
+  pppoe_discntbtn.disabled = false;
+ }
+}
+
+function pppoe_btn_Disconnect()
+{
+ with(document.ipv6setting)
+ {
+  pppoe_cntbtn.disabled = false;
+  pppoe_discntbtn.disabled = true;
+ }
+}
+
+
+function wanipv6typechang()
+{
+ document.getElementById('lan_setting').style.display = '';
+
+ document.getElementById('static_setting').style.display = 'none';
+ document.getElementById('pppoe').style.display = 'none';
+ document.getElementById('dns_setting').style.display = 'none';
+ document.getElementById('auto_setting').style.display = 'none';
+
+ document.getElementById('v6inv4').style.display = 'none';
+ document.getElementById('tunnel_6to4_lanaddr').style.display = 'none';
+
+ document.getElementById('6to4').style.display = 'none';
+
+ document.getElementById('6rd').style.display = 'none';
+
+
+
+ document.getElementById('dhcp_pd').style.display = 'none';
+ document.getElementById('ipv6_lanaddr').style.display = 'none';
+
+ document.getElementById('dns_block').style.display = 'none';
+
+ document.getElementById('tunnel_6to4_lanprefix_conf').style.display = 'none';
+
+
+ if(document.ipv6setting.wanipv6type.value == 1){
+  document.ipv6setting.dns_ctrl[1].checked = true;
+
+  document.getElementById('static_setting').style.display = '';
+  document.getElementById('dns_setting').style.display = '';
+  document.getElementById('auto_setting').style.display = '';
+
+  dnsSelection();
+  lanauto_selection();
+  lanauto_type_selection();
+
+  document.getElementById('ipv6_lanaddr').style.display = '';
+  document.ipv6setting.enable_pd.checked=false;
+  dhcppd_selection();
+ }else if(document.ipv6setting.wanipv6type.value == 2){
+  if(lastconntype !=2 && lastconntype !=3){
+   document.ipv6setting.dns_ctrl[0].checked = true;
+   document.ipv6setting.enable_pd.checked = true;
+  }
+
+  document.getElementById('dns_setting').style.display = '';
+  document.getElementById('dns_block').style.display = '';
+  document.getElementById('auto_setting').style.display = '';
+
+  dnsSelection();
+  lanauto_selection();
+  lanauto_type_selection();
+
+  document.getElementById('dhcp_pd').style.display = '';
+  document.getElementById('ipv6_lanaddr').style.display = '';
+  dhcppd_selection();
+ }else if(document.ipv6setting.wanipv6type.value == 3){
+  if(lastconntype!=2 && lastconntype!=3){
+   document.ipv6setting.dns_ctrl[0].checked = true;
+   document.ipv6setting.enable_pd.checked = true;
+  }
+
+  document.getElementById('pppoe').style.display = '';
+  document.getElementById('dns_setting').style.display = '';
+  document.getElementById('dns_block').style.display = '';
+  document.getElementById('auto_setting').style.display = '';
+
+  displayPppoe();
+  dnsSelection();
+  lanauto_selection();
+  lanauto_type_selection();
+
+  document.getElementById('dhcp_pd').style.display = '';
+  document.getElementById('ipv6_lanaddr').style.display = '';
+  dhcppd_selection();
+ }
+
+ else if(document.ipv6setting.wanipv6type.value == 4){
+  document.ipv6setting.dns_ctrl[1].checked = true;
+
+  document.getElementById('dns_setting').style.display = '';
+  document.getElementById('auto_setting').style.display = '';
+  document.getElementById('v6inv4').style.display = '';
+
+  dnsSelection();
+  lanauto_selection();
+  lanauto_type_selection();
+
+  document.getElementById('ipv6_lanaddr').style.display = '';
+  document.ipv6setting.enable_pd.checked=false;
+  dhcppd_selection();
+ }
+
+ else if(document.ipv6setting.wanipv6type.value == 5){
+  document.ipv6setting.dns_ctrl[1].checked = true;
+
+  document.getElementById('dns_setting').style.display = '';
+  document.getElementById('auto_setting').style.display = '';
+  document.getElementById('6to4').style.display = '';
+
+  dnsSelection();
+  lanauto_selection();
+  lanauto_type_selection();
+
+  document.getElementById('tunnel_6to4_lanprefix_conf').style.display = '';
+
+
+
+  document.ipv6setting.enable_pd.checked=false;
+  dhcppd_selection();
+ }
+
+ else if(document.ipv6setting.wanipv6type.value == 6){
+  document.ipv6setting.dns_ctrl[1].checked = true;
+
+  document.getElementById('dns_setting').style.display = '';
+  document.getElementById('auto_setting').style.display = '';
+  document.getElementById('6rd').style.display = '';
+
+  rdSelection();
+
+  dnsSelection();
+  lanauto_selection();
+  lanauto_type_selection();
+
+  document.getElementById('tunnel_6to4_lanaddr').style.display = '';
+  document.ipv6setting.enable_pd.checked=false;
+  dhcppd_selection();
+ }
+
+
+
+ else{
+
+ }
+
+ lastconntype = document.ipv6setting.wanipv6type.value;
+
+
+
+}
+
+function dnsSelection()
+{
+ if (document.ipv6setting.dns_ctrl[0].checked)
+ {
+  disableTextField(document.ipv6setting.wanipv6_dns1);
+  disableTextField(document.ipv6setting.wanipv6_dns2);
+ }
+ else
+ {
+  enableTextField(document.ipv6setting.wanipv6_dns1);
+  enableTextField(document.ipv6setting.wanipv6_dns2);
+ }
+}
+
+function dhcppd_selection()
+{
+ if (document.ipv6setting.enable_pd.checked)
+ {
+  disableTextField(document.ipv6setting.lanipv6_addr);
+  disableTextField(document.ipv6setting.dhcp_life);
+ }
+ else
+ {
+  enableTextField(document.ipv6setting.lanipv6_addr);
+  if (document.ipv6setting.lan_auto_enable.checked)
+   enableTextField(document.ipv6setting.dhcp_life);
+ }
+}
+
+function lanauto_type_selection()
+{
+ if (document.ipv6setting.lan_auto_type.value == 0)
+ {
+  document.getElementById('lan_stateless').style.display = '';
+  document.getElementById('lan_stateful').style.display = 'none';
+ }
+ else
+ {
+  document.getElementById('lan_stateless').style.display = 'none';
+  document.getElementById('lan_stateful').style.display = '';
+  if(document.ipv6setting.enable_pd.checked)
+   disableTextField(document.ipv6setting.dhcp_life);
+ }
+}
+
+function lanauto_selection()
+{
+ if (document.ipv6setting.lan_auto_enable.checked)
+ {
+  document.ipv6setting.lan_auto_type.disabled = false;
+  enableTextField(document.ipv6setting.dhcppool_start);
+  enableTextField(document.ipv6setting.dhcppool_end);
+  if(document.ipv6setting.enable_pd.checked)
+   disableTextField(document.ipv6setting.dhcp_life);
+  else
+   enableTextField(document.ipv6setting.dhcp_life);
+  enableTextField(document.ipv6setting.ra_life);
+ }
+ else
+ {
+  document.ipv6setting.lan_auto_type.disabled = true;
+  disableTextField(document.ipv6setting.dhcppool_start);
+  disableTextField(document.ipv6setting.dhcppool_end);
+  disableTextField(document.ipv6setting.dhcp_life);
+  disableTextField(document.ipv6setting.ra_life);
+ }
+}
+
+function rdSelection()
+{
+ if (document.ipv6setting.tunnel_6rd_mode[0].checked)
+ {
+  disableTextField(document.ipv6setting.tunnel_6rd_prefix);
+  disableTextField(document.ipv6setting.tunnel_6rd_prefixlen);
+  disableTextField(document.ipv6setting.tunnel_6rd_masklen);
+  disableTextField(document.ipv6setting.tunnel_6rd_relay);
+ }
+ else
+ {
+  enableTextField(document.ipv6setting.tunnel_6rd_prefix);
+  enableTextField(document.ipv6setting.tunnel_6rd_prefixlen);
+  enableTextField(document.ipv6setting.tunnel_6rd_masklen);
+  enableTextField(document.ipv6setting.tunnel_6rd_relay);
+ }
+}
+function saveChanges()
+{
+ var tmptype=document.ipv6setting.wanipv6type.value;
+ if(ipv4conntype == 8){
+  if(tmptype != 1 && tmptype!=2 && tmptype!=3){
+   alert("You should choose another IPv4 Internet Connection mode rather than 'DS-Lite' to access the Internet!");
+   return false;
+  }
+  if(tmptype == 1 && dslite_mode == 0){
+   alert("When DS-Lite is DHCPv6 mode, can't set IPv6 type to Static!");
+   return false;
+  }
+ }
+ if(ipv4conntype != 1){
+  if(tmptype == 6 && document.ipv6setting.tunnel_6rd_mode[0].checked == true){
+   alert("If IPv4 connection is not DHCP, can't set 6rd mode to DHCPv4!");
+   return false;
+  }
+ }
+ with(document.ipv6setting){
+  var checkdns=0;
+  var checklanip=0;
+  var prefixlen
+  if(wanipv6type.value == 0)
+   return true;
+  if(wanipv6type.value == 1)
+  {
+   if(wanipv6_addr.value==""){
+    alert("Wan ipv6 address can't be empty!");
+    wanipv6_addr.focus();
+    return false;
+   }else{
+    if (! isGlobalIpv6Address( wanipv6_addr.value) ){
+     alert("Invalid wan ipv6 address!");
+     wanipv6_addr.focus();
+     return false;
+    }
+   }
+   prefixlen= getDigit(wanipv6_prefix.value, 1);
+   if (prefixlen > 64 || prefixlen <= 0) {
+    alert("Invalid ipv6 prefix length!");
+    wanipv6_prefix.focus();
+    return false;
+   }
+   if(wanipv6_gw.value==""){
+    alert("Wan ipv6 gateway can't be empty!");
+    wanipv6_gw.focus();
+    return false;
+   }else{
+    if (! isGlobalIpv6Address( wanipv6_gw.value) ){
+     alert("Invalid wan ipv6 gateway!");
+     wanipv6_gw.focus();
+     return false;
+    }
+   }
+   if(wanipv6_addr.value == wanipv6_gw.value){
+    alert("Ipv6 address can't be equal with gateway address!");
+    wanipv6_addr.focus();
+    return false;
+   }
+  }
+  if(wanipv6type.value == 2)
+  {
+   if(dns_ctrl[1].checked==true)
+    checkdns=1;
+   if(enable_pd.checked==false)
+    checklanip=1;
+  }
+  if(wanipv6type.value == 3)
+  {
+   if(dns_ctrl[1].checked==true)
+    checkdns=1;
+   if(enable_pd.checked==false)
+    checklanip=1;
+   if (pppoe_usrname.value=="")
+   {
+    alert("PPP username can't be empty!");
+    pppoe_usrname.focus();
+    return false;
+   }
+   if (pppoe_psword.value=="")
+   {
+    alert("PPP password can't be empty!");
+    pppoe_psword.focus();
+    return false;
+   }
+   if (pppoe_idletime.value != "")
+      {
+       if (!checkDigitRange(pppoe_idletime.value, 1, 1, 1000) && (pppoe_contype.value == 1))
+       {
+        alert("Invalid Idle time!");
+        pppoe_idletime.focus();
+        return false;
+       }
+      }
+   if (pppoe_mtusize.value != "")
+      {
+    if(validateKey(pppoe_mtusize.value))
+    {
+        if (!checkDigitRange(pppoe_mtusize.value, 1, 616, 1492))
+        {
+         alert("Invalid MTU size!");
+         pppoe_mtusize.focus();
+         return false;
+        }
+       }
+       else
+       {
+        alert("Invalid MTU size!");
+        pppoe_mtusize.focus();
+        return false;
+       }
+      }
+  }
+  if(wanipv6type.value == 4)
+  {
+      if ( !checkIP(tunnel_6in4_remoteip))
+      {
+       tunnel_6in4_remoteip.focus();
+          return false;
+         }
+         if(tunnel_6in4_remoteipv6.value==""){
+    alert("V6inV4 remote ipv6 address can't be empty!");
+    tunnel_6in4_remoteipv6.focus();
+    return false;
+   }else{
+    if (! isGlobalIpv6Address( tunnel_6in4_remoteipv6.value) ){
+     alert("Invalid remote ipv6 address!");
+     tunnel_6in4_remoteipv6.focus();
+     return false;
+    }
+   }
+   if(tunnel_6in4_localipv6.value==""){
+    alert("V6inV4 local ipv6 address can't be empty!");
+    tunnel_6in4_localipv6.focus();
+    return false;
+   }else{
+    if (! isGlobalIpv6Address( tunnel_6in4_localipv6.value) ){
+     alert("Invalid local ipv6 address!");
+     tunnel_6in4_localipv6.focus();
+     return false;
+    }
+   }
+   if(tunnel_6in4_remoteipv6.value == tunnel_6in4_localipv6.value){
+    alert("V6inV4 remote ipv6 address can't be equal with local ipv6 address!");
+    tunnel_6in4_localipv6.focus();
+    return false;
+   }
+   prefixlen= getDigit(tunnel_6in4_localprefix.value, 1);
+   if (prefixlen > 64 || prefixlen <= 0) {
+    alert("Invalid local ipv6 prefix length!");
+    tunnel_6in4_localprefix.focus();
+    return false;
+   }
+  }
+  if(wanipv6type.value == 5)
+  {
+   if ( !checkIP(tunnel_6to4_relay))
+      {
+       tunnel_6to4_relay.focus();
+          return false;
+         }
+   if (! isGlobalIpv6Address('2002:FFFF:FFFF:'+tunnel_lanipv6_prefix.value+'::1') ){
+    alert("Invalid LAN IPv6 prefix!");
+    lanipv6_prefix.focus();
+    return false;
+   }
+  }
+  if(wanipv6type.value == 6)
+  {
+   if(tunnel_6rd_mode[1].checked==true){
+    if(tunnel_6rd_prefix.value==""){
+     alert("6rd prefix can't be empty!");
+     tunnel_6rd_prefix.focus();
+     return false;
+    }else{
+     if (! isGlobalIpv6Address( tunnel_6rd_prefix.value) ){
+      alert("Invalid 6rd prefix!");
+      tunnel_6rd_prefix.focus();
+      return false;
+     }
+    }
+    prefixlen= getDigit(tunnel_6rd_prefixlen.value, 1);
+    if (prefixlen > 64 || prefixlen <= 0) {
+     alert("Invalid 6rd prefix length!");
+     tunnel_6rd_prefixlen.focus();
+     return false;
+    }
+    var masklen = getDigit(tunnel_6rd_masklen.value, 1);
+    if (masklen > 32 || masklen <= 0) {
+     alert("Invalid 6rd ipv4 mask length!");
+     tunnel_6rd_masklen.focus();
+     return false;
+    }
+    if((prefixlen+(32-masklen))>64){
+     alert("(6rd prefix length)+(32-(6rd mask length)) can't be larger than 64!");
+     tunnel_6rd_prefixlen.focus();
+     return false;
+    }
+    if ( !checkIP(tunnel_6rd_relay))
+       {
+        tunnel_6rd_relay.focus();
+           return false;
+          }
+   }
+  }
+  {
+   if(wanipv6_dns1.value==""){
+    if(checkdns){
+     alert("Primary dns can't be empty!");
+     wanipv6_dns1.focus();
+     return false;
+    }
+   }else{
+    if (! isGlobalIpv6Address( wanipv6_dns1.value) ){
+     alert("Invalid primary dns address!");
+     wanipv6_dns1.focus();
+     return false;
+    }
+   }
+   if(wanipv6_dns2.value!=""){
+    if (! isGlobalIpv6Address( wanipv6_dns2.value) ){
+     alert("Invalid secondary dns address!");
+     wanipv6_dns2.focus();
+     return false;
+    }
+   }
+  }
+  {
+   if(lanipv6_addr.value==""){
+    if(checklanip){
+     alert("Lan address can't be empty!");
+     lanipv6_addr.focus();
+     return false;
+    }
+   }else{
+    if (! isGlobalIpv6Address( lanipv6_addr.value) ){
+     alert("Invalid lan address!");
+     lanipv6_addr.focus();
+     return false;
+    }
+   }
+  }
+  if(lan_auto_enable.checked){
+   var life;
+   if(lan_auto_type==0){
+    if(enable_pd.checked==false){
+     if(ra_life.value!=""){
+      if(!validateKey(ra_life.value)){
+       alert("Invalid ra lifetime value!\n");
+       ra_life.focus();
+       return false;
+      }
+      life = getDigit(ra_life.value,1);
+      if(life<=0){
+       alert("Invalid ra lifetime value!\n");
+       ra_life.focus();
+       return false;
+      }
+     }
+    }
+   }else{
+    if(!validateKey2(dhcppool_start.value)){
+     alert("Invalid dhcp pool start value!\n");
+     dhcppool_start.focus();
+     return false;
+    }
+    if(!validateKey2(dhcppool_end.value)){
+     alert("Invalid dhcp pool end value!\n");
+     dhcppool_end.focus();
+     return false;
+    }
+    var start = parseInt(dhcppool_start.value, 16);
+    var end = parseInt(dhcppool_end.value, 16);
+    if(start>=end){
+     alert("Dhcp pool start value can't be larger than end value!\n");
+     dhcppool_start.focus();
+     return false;
+    }
+    if(enable_pd.checked==false){
+     if(dhcp_life.value!=""){
+      if(!validateKey(dhcp_life.value)){
+       alert("Invalid dhcp lifetime value!\n");
+       dhcp_life.focus();
+       return false;
+      }
+      life = getDigit(dhcp_life.value,1);
+      if(life<=0){
+       alert("Invalid dhcp lifetime value!\n");
+       dhcp_life.focus();
+       return false;
+      }
+     }
+    }
+   }
+  }
+ }
+}
+function resetClick()
+{
+ document.ipv6setting.wanipv6type.value=ipv6conntype;
+ document.ipv6setting.lan_auto_type.value=ipv6lanauto;
+ initIPv6();
+}
+function initIPv6()
+{
+ document.ipv6setting.wanipv6type.value=ipv6conntype;
+ document.ipv6setting.lan_auto_type.value=ipv6lanauto;
+ lastconntype = ipv6conntype;
+ wanipv6typechang();
+}
+</SCRIPT>
+<link href="stylemain.css" rel="stylesheet" type="text/css">
+</head>
+<body>
+<blockquote>
+<script language="JavaScript">
+ TabHeader="Setup";
+ SideItem="IPV6";
+ HelpItem="IPV6Set";
+</script>
+<script type='text/javascript'>
+ mainTableStart();
+ logo();
+ TopNav();
+ ThirdRowStart();
+ Write_Item_Images();
+ mainBodyStart();
+</script>
+<table id="box_header" border=0 cellSpacing=0>
+ <tr>
+  <td class="topheader">IPV6</td>
+ </tr>
+ <tr>
+  <td class="content">
+   <p>Use this section to configure your IPv6 Connection type. If you are unsure of your connection method, please contact your Internet Service Provider.</p>
+  </td>
+ </tr>
+</table>
+<form method=POST Action="form2ipv6.cgi" name="ipv6setting">
+<table id="body_header" border="0" cellSpacing="0">
+ <tr>
+  <td class="topheader">IPv6 Connection Type</td>
+ </tr>
+ <tr>
+  <td class="content">
+   <p><b>Choose the mode to be used by the router to the IPv6 Internet.</b></p>
+  </td>
+ </tr>
+ <tr>
+  <td>
+   <table class="formarea" border="0" cellpadding="0" cellspacing="0" width="500">
+   <VWS_FUNCTION (void*) showWanpppoe_connection();>
+   <tr>
+    <td class="form_label_left">My IPv6 Connection is:</td>
+    <td class="form_label_right">
+     <select size="1" name="wanipv6type" onChange="wanipv6typechang()">
+      <OPTION VALUE="1" > Static IPv6</OPTION>
+      <OPTION VALUE="2" > SLAAC/DHCPv6</OPTION>
+      <OPTION VALUE="3" > PPPoE</OPTION>
+      <OPTION VALUE="4" > IPv6 In IPv4 Tunnel</OPTION>
+      <OPTION VALUE="5" > 6 to 4</OPTION>
+      <OPTION VALUE="6" > 6rd</OPTION>
+      <OPTION VALUE="0" > Link-local only</OPTION>
+      </select>
+    </td>
+   </tr>
+   </table>
+  </td>
+ </tr>
+</table>
+<div id="static_setting" style="display:none">
+<table id="body_header" border="0" cellSpacing="0">
+ <tr>
+  <td class="topheader">Wan IPv6 Address Settings</td>
+ </tr>
+ <tr>
+  <td class="content">
+   <p><b>Enter the IPv6 address information provided by your Internet Service Provider (ISP).</b></p>
+  </td>
+ </tr>
+ <tr>
+  <td>
+   <table class="formarea" border="0" cellpadding="0" cellspacing="0" width="500">
+    <tr>
+     <td class="form_label_left">IPv6 Address:</td>
+     <td class="form_label_right">
+      <input type="text" name="wanipv6_addr" size="36" maxlength="39" value=
+<VWS_SCREEN (char*) xscrnWanipv6staticaddr[];>
+>
+     </td>
+    </tr>
+    <tr>
+     <td class="form_label_left">Subnet Prefix Length:</td>
+     <td class="form_label_right">
+      <input type="text" name="wanipv6_prefix" size="10" maxlength="10" value=
+<VWS_SCREEN (char*) xscrnWanipv6staticprefix[];>
+>
+     </td>
+    </tr>
+    <tr>
+     <td class="form_label_left">Defautl Gateway:</td>
+     <td class="form_label_right">
+      <input type="text" name="wanipv6_gw" size="36" maxlength="39" value=
+<VWS_SCREEN (char*) xscrnWanipv6staticgw[];>
+>
+     </td>
+    </tr>
+   </table>
+  </td>
+ </tr>
+</table>
+</div>
+<div id="pppoe" style="display:none">
+<table id="body_header" border="0" cellSpacing="0">
+ <tr>
+  <td class="topheader">PPPoE</td>
+ </tr>
+ <tr>
+  <td class="content">
+   <p><b>Enter the information provided by your Internet Service Provider (ISP). </b></p>
+  </td>
+ </tr>
+ <tr>
+  <td>
+   <table class="formarea" border="0" cellpadding="0" cellspacing="0" width="500" id="pppoe_block" style="display:block">
+   <tr>
+    <td class="form_label_left">User Name:</td>
+    <td class="form_label_right">
+     <input type="text" name="pppoe_usrname" size="32" maxlength="128" value=
+<VWS_SCREEN (char*) xscrnWanpppoe_username[];>
+>
+                   </td>
+   </tr>
+   <tr>
+    <td class="form_label_left">Password:</td>
+    <td class="form_label_right">
+     <input type="password" name="pppoe_psword" size="18" maxlength="18" value=
+<VWS_SCREEN (char*) xscrnWanpppoe_password[];>
+>
+                   </td>
+   </tr>
+   <tr>
+    <td class="form_label_left">Service Name:</td>
+    <td class="form_label_right">
+     <input type="text" name="pppoe_sername" size="15" maxlength="15" value=
+<VWS_SCREEN (char*) xscrnWanpppoe_servername[];>
+>(Optional. It should be consistent with the setting of PPPoE Server or empty.)
+                   </td>
+   </tr>
+   <tr style="display:none">
+    <td class="form_label_left">AC Name:</td>
+    <td class="form_label_right">
+     <input type="text" name="pppoe_acname" size="15" maxlength="15" value=
+<VWS_SCREEN (char*) xscrnWanpppoe_acname[];>
+>
+                   </td>
+   </tr>
+   <tr>
+    <td class="form_label_left" id="idletime_label" style="display:none;">Idle Time:</td>
+    <td class="form_label_right" id="idletime_text" style="display:none;">
+     <VWS_SCREEN (char*) xscrnWanpppoe_idletime[];>
+                  </td>
+   </tr>
+   <tr>
+    <td class="form_label_left">MTU Size:</td>
+    <td class="form_label_right">
+     <input type="text" name="pppoe_mtusize" size="6" maxlength="6" value=
+<VWS_SCREEN (char*) xscrnWanpppoe_mtusize[];>
+>
+                  </td>
+   </tr>
+   <tr>
+    <td class="form_label_left">Connection Type:</td>
+    <td class="form_label_right">
+     <select name="pppoe_contype" onChange="pppoe_contypechang()">
+     <VWS_FUNCTION (void*) showWanpppoe_contype();>
+     </select>
+    </td>
+   </tr>
+   <tr>
+    <td class="form_label_left"></td>
+    <td class="form_label_right">
+     <VWS_FUNCTION (void*) showWanpppoe_connetcButton();>
+    </td>
+   </tr>
+   </table>
+  </td>
+ </tr>
+</table>
+</div>
+<div id="v6inv4" style="display:none">
+<table id="body_header" border="0" cellSpacing="0">
+ <tr>
+  <td class="topheader">IPv6 in IPv4 Tunnel Settings</td>
+ </tr>
+ <tr>
+  <td class="content">
+   <p><b>Enter the IPv6 in IPv4 Tunnel information provided by your Tunnel Broker. </b></p>
+  </td>
+ </tr>
+ <tr>
+  <td>
+   <table class="formarea" border="0" cellpadding="0" cellspacing="0" width="500">
+    <tr>
+     <td class="form_label_left">Remote IPv4 Address:</td>
+     <td class="form_label_right">
+      <input type="text" name="tunnel_6in4_remoteip" size="15" maxlength="15" value=
+<VWS_SCREEN (char*) xscrnWan6in4remoteipv4[];>
+>
+     </td>
+    </tr>
+    <tr>
+     <td class="form_label_left">Remote IPv6 Address:</td>
+     <td class="form_label_right">
+      <input type="text" name="tunnel_6in4_remoteipv6" size="36" maxlength="39" value=
+<VWS_SCREEN (char*) xscrnWan6in4remoteipv6[];>
+>
+     </td>
+    </tr>
+    <tr>
+     <td class="form_label_left">Local IPv4 Address:</td>
+     <td class="form_label_right">
+      <VWS_SCREEN (char*) xscrnWan6rdIpv4Addr[];>
+     </td>
+    </tr>
+    <tr>
+     <td class="form_label_left">Local IPv6 Address:</td>
+     <td class="form_label_right">
+      <input type="text" name="tunnel_6in4_localipv6" size="36" maxlength="39" value=
+<VWS_SCREEN (char*) xscrnWan6in4localipv6[];>
+>/<input type="text" name="tunnel_6in4_localprefix" size="5" maxlength="2" value=
+<VWS_SCREEN (char*) xscrnWan6in4localprefixlen[];>
+>
+     </td>
+    </tr>
+   </table>
+  </td>
+ </tr>
+</table>
+</div>
+<div id="6to4" style="display:none">
+<table id="body_header" border="0" cellSpacing="0">
+ <tr>
+  <td class="topheader">6to4 Settings</td>
+ </tr>
+ <tr>
+  <td class="content">
+   <p><b>Enter the IPv6 address information provided by your Internet Service Provider (ISP). </b></p>
+  </td>
+ </tr>
+ <tr>
+  <td>
+   <table class="formarea" border="0" cellpadding="0" cellspacing="0" width="500">
+    <tr>
+     <td class="form_label_left">6to4 Address:</td>
+     <td class="form_label_right">
+      <b>
+      <VWS_SCREEN (char*) xscrnWan6to4Addr[];>
+      </b>
+     </td>
+    </tr>
+    <tr>
+     <td class="form_label_left">6to4 Relay:</td>
+     <td class="form_label_right">
+      <input type="text" name="tunnel_6to4_relay" size="15" maxlength="15" value=
+<VWS_SCREEN (char*) xscrnWan6to4Relay[];>
+>
+     </td>
+    </tr>
+   </table>
+  </td>
+ </tr>
+</table>
+</div>
+<div id="6rd" style="display:none">
+<table id="body_header" border="0" cellSpacing="0">
+ <tr>
+  <td class="topheader">6rd Settings</td>
+ </tr>
+ <tr>
+  <td class="content">
+   <p><b>Enter the IPv6 address information provided by your Internet Service Provider (ISP). </b></p>
+  </td>
+ </tr>
+ <tr>
+  <td>
+   <table class="formarea" border="0" cellpadding="0" cellspacing="0" width="500">
+    <tr>
+     <td class="form_label_left">6rd Mode:</td>
+     <td class="form_label_right">
+      <input type="radio" name="tunnel_6rd_mode" value="0"
+      <VWS_FUNCTION (void*) showWan6rd_mode0();>
+      onClick="rdSelection()">6rd DHCPv4&nbsp;
+      <input type="radio" name="tunnel_6rd_mode" value="1"
+      <VWS_FUNCTION (void*) showWan6rd_mode1();>
+      onClick="rdSelection()">Manual
+     </td>
+    </tr>
+    <tr>
+     <td class="form_label_left">6rd IPv6 Prefix:</td>
+     <td class="form_label_right">
+      <input type="text" name="tunnel_6rd_prefix" size="36" maxlength="39" value=
+<VWS_SCREEN (char*) xscrnWan6rdPrefix[];>
+>/<input type="text" name="tunnel_6rd_prefixlen" size="5" maxlength="2" value=
+<VWS_SCREEN (char*) xscrnWan6rdPrefixlen[];>
+>
+     </td>
+    </tr>
+    <tr>
+     <td class="form_label_left">IPv4 Address:</td>
+     <td class="form_label_right">
+<VWS_SCREEN (char*) xscrnWan6rdIpv4Addr[];>
+     &nbsp;&nbsp;&nbsp;<b>Mask Length:</b>
+      <input type="text" name="tunnel_6rd_masklen" size="5" maxlength="2" value=
+<VWS_SCREEN (char*) xscrnWan6rdMasklen[];>
+>
+     </td>
+    </tr>
+    <tr>
+     <td class="form_label_left">6rd Relay:</td>
+     <td class="form_label_right">
+      <input type="text" name="tunnel_6rd_relay" size="15" maxlength="15" value=
+<VWS_SCREEN (char*) xscrnWan6rdRelay[];>
+>
+     </td>
+    </tr>
+   </table>
+  </td>
+ </tr>
+</table>
+</div>
+<div id="dns_setting" style="display:none">
+<table id="body_header" border="0" cellSpacing="0">
+ <tr>
+  <td class="topheader">IPv6 DNS Settings</td>
+ </tr>
+ <tr>
+  <td class="content">
+   <p><b>Obtain DNS server address automatically or enter a specific DNS server address.</b></p>
+  </td>
+ </tr>
+ <tr>
+  <td>
+   <table class="formarea" border="0" cellpadding="0" cellspacing="0" width="500" id="dns_block" style="display:block">
+    <tr>
+     <td class="form_label_left">Obtain DNS server address automatically</td>
+     <td class="form_label_right">
+      <input type="radio" name="dns_ctrl" value="0"
+      <VWS_FUNCTION (void*) showWanDns6_contype0();>
+      onClick="dnsSelection()">
+     </td>
+    </tr>
+    <tr>
+     <td class="form_label_left">Use the following DNS address</td>
+     <td class="form_label_right">
+      <input type="radio" name="dns_ctrl" value="1"
+      <VWS_FUNCTION (void*) showWanDns6_contype1();>
+      onClick="dnsSelection()">
+     </td>
+    </tr>
+   </table>
+   <table class="formarea" border="0" cellpadding="0" cellspacing="0" width="500">
+    <tr>
+     <td class="form_label_left">Primary DNS Address:</td>
+     <td class="form_label_right">
+      <input type="text" name="wanipv6_dns1" size="36" maxlength="39" value=
+<VWS_SCREEN (char*) xscrnSetNameServer6IP1[];>
+>
+     </td>
+    </tr>
+    <tr>
+     <td class="form_label_left">Secondary DNS Address:</td>
+     <td class="form_label_right">
+      <input type="text" name="wanipv6_dns2" size="36" maxlength="39" value=
+<VWS_SCREEN (char*) xscrnSetNameServer6IP2[];>
+>
+     </td>
+    </tr>
+   </table>
+  </td>
+ </tr>
+</table>
+</div>
+<div id="lan_setting" style="display:none">
+<table id="body_header" border="0" cellSpacing="0">
+ <tr>
+  <td class="topheader">Lan IPv6 Address Settings</td>
+ </tr>
+ <tr>
+  <td class="content">
+   <p>Use this section to configure the internal network settings of your router. If you change the LAN IPv6 Address here, you may need to adjust your PC's network settings to access the network again.</p>
+  </td>
+ </tr>
+ <tr>
+  <td>
+   <table class="formarea" border="0" cellpadding="0" cellspacing="0" width="500" id="dhcp_pd" style="display:block">
+    <tr>
+     <td class="form_label_left">Enable DHCP-PD:</td>
+     <td class="form_label_right">
+      <input type="checkbox" name="enable_pd"
+      <VWS_FUNCTION (void*)dhcpv6_pdenable();>
+      onclick="dhcppd_selection()">
+     </td>
+    </tr>
+   </table>
+   <table class="formarea" border="0" cellpadding="0" cellspacing="0" width="500" id="ipv6_lanaddr" style="display:block">
+    <tr>
+     <td class="form_label_left">LAN IPv6 Address:</td>
+     <td class="form_label_right">
+      <input type="text" name="lanipv6_addr" size="36" maxlength="39"
+      <VWS_FUNCTION (void*)lanGlobalAddr();>
+      >/64
+     </td>
+    </tr>
+   </table>
+   <table class="formarea" border="0" cellpadding="0" cellspacing="0" width="500" id="tunnel_6to4_lanprefix_conf" style="display:block">
+    <tr>
+     <td class="form_label_left">LAN IPv6 Address:</td>
+     <td class="form_label_right">
+      <b>
+      <VWS_SCREEN (char*) xscrnLan6to4AddrPrefixConf[];
+      </b>
+     </td>
+    </tr>
+   </table>
+   <table class="formarea" border="0" cellpadding="0" cellspacing="0" width="500" id="tunnel_6to4_lanaddr" style="display:block">
+    <tr>
+     <td class="form_label_left">LAN IPv6 Address:</td>
+     <td class="form_label_right">
+      <b>
+      <VWS_SCREEN (char*) xscrnLan6to4Addr[];
+      </b>
+     </td>
+    </tr>
+   </table>
+   <table class="formarea" border="0" cellpadding="0" cellspacing="0" width="500">
+    <tr>
+     <td class="form_label_left">LAN IPv6 Link-Local Address:</td>
+     <td class="form_label_right">
+      <b>
+      <VWS_SCREEN (char*)xscrnLanIPv6Addr[];>
+      </b>
+     </td>
+    </tr>
+   </table>
+  </td>
+ </tr>
+</table>
+</div>
+<div id="auto_setting" style="display:none">
+<table id="body_header" border="0" cellSpacing="0">
+ <tr>
+  <td class="topheader">Address Autoconfiguration Settings</td>
+ </tr>
+ <tr>
+  <td class="content">
+   <p>Use this section to setup IPv6 Autoconfiguration to assign IP addresses to the computers on your network.</p>
+  </td>
+ </tr>
+ <tr>
+  <td>
+   <table class="formarea" border="0" cellpadding="0" cellspacing="0" width="500" id="lan_auto" style="display:block">
+    <tr>
+     <td class="form_label_left">Enable Autoconfiguration:</td>
+     <td class="form_label_right">
+      <input type="checkbox" name="lan_auto_enable"
+      <VWS_FUNCTION (void*)lanv6_autoenable();>
+      onclick="lanauto_selection()">
+     </td>
+    </tr>
+   </table>
+   <table class="formarea" border="0" cellpadding="0" cellspacing="0" width="500" id="lan_type" style="display:block">
+    <tr>
+     <td class="form_label_left">Autoconfiguration Type:</td>
+     <td class="form_label_right">
+      <select size="1" name="lan_auto_type" onChange="lanauto_type_selection()">
+       <OPTION VALUE="0" > SLAAC + Stateless DHCPv6</OPTION>
+       <OPTION VALUE="1" > Stateful(DHCPv6)</OPTION>
+       </select>
+     </td>
+    </tr>
+   </table>
+   <table class="formarea" border="0" cellpadding="0" cellspacing="0" width="500" id="lan_stateless" style="display:block">
+    <tr>
+     <td class="form_label_left">Router Advertisement Lifetime:</td>
+     <td class="form_label_right">
+      <input type="text" name="ra_life" size="5" maxlength="3"
+      <VWS_FUNCTION (void*)lanv6_ralifetime();>
+      >(minutes)
+     </td>
+    </tr>
+   </table>
+   <table class="formarea" border="0" cellpadding="0" cellspacing="0" width="500" id="lan_stateful" style="display:block">
+    <tr>
+     <td class="form_label_left">IPv6 Address Range(Start):</td>
+     <td class="form_label_right">
+      <input type="text" size="30" maxlength="40" disabled="true" value="xxxx">::00<input type="text" name="dhcppool_start" size="5" maxlength="2"
+      <VWS_FUNCTION (void*)lanv6_dhcpdstart();>
+      >
+     </td>
+    </tr>
+    <tr>
+     <td class="form_label_left">IPv6 Address Range(End):</td>
+     <td class="form_label_right">
+      <input type="text" size="30" maxlength="40" disabled="true" value="xxxx">::00<input type="text" name="dhcppool_end" size="5" maxlength="2"
+      <VWS_FUNCTION (void*)lanv6_dhcpdend();>
+      >
+     </td>
+    </tr>
+    <tr>
+     <td class="form_label_left">IPv6 Address Lifetime:</td>
+     <td class="form_label_right">
+      <input type="text" name="dhcp_life" size="5" maxlength="3"
+      <VWS_FUNCTION (void*)lanv6_dhcplifetime();>
+      >(second)
+     </td>
+    </tr>
+   </table>
+  </td>
+ </tr>
+</table>
+</div>
+<br>
+<p align=center>
+<INPUT TYPE="hidden" NAME="submit.htm?wan_ipv6.htm" VALUE=<VWS_FUNCTION (void*)SendKeyCSRF();>>
+<input type="submit" value="Apply Changes" name="save" onClick="return saveChanges()">&nbsp;&nbsp;
+<input type="reset" value="Reset" name="reset" onClick="resetClick()">
+</p>
+ </form>
+<script type='text/javascript'>
+ mainBodyEnd();
+ ThirdRowEnd();
+ Footer()
+ mainTableEnd()
+</script>
+<script type='text/javascript'>
+ initIPv6();
+</script>
+</blockquote>
+</body>
+</html>
+
+

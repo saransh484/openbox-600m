@@ -1,0 +1,426 @@
+<VWS_FUNCTION (void*)SendWebMetaStr();>
+<VWS_FUNCTION (void*)SendWebCssStr();>
+<title>Virtual Server</title>
+<SCRIPT>
+var curTblNum=0;
+<VWS_FUNCTION (void*)showVrtSrvTableNum();>
+<VWS_FUNCTION (void*)webGetLanIpMask();>
+var retPort=/^([0-9]|[:]){1,15}$/;
+var retNum=/^[0-9]{1,15}$/;
+
+function portInfo(startPort, endPort, srvName)
+{
+	this.startPort = startPort;
+	this.endPort = endPort;
+	this.srvName = srvName;
+}
+function serverType(name,protocol,port)
+{
+	this.name=name;
+	this.protocol=protocol;
+	this.port=port;
+}
+var servertypes = new Array();
+servertypes[0]=new serverType("AUTH",6,113);
+servertypes[1]=new serverType("DNS",17,53);
+servertypes[2]=new serverType("FTP",6,21);
+servertypes[3]=new serverType("IPSEC",17,500);
+servertypes[4]=new serverType("POP3",6,110);
+servertypes[5]=new serverType("PPTP",6,1723);
+servertypes[6]=new serverType("SMTP",6,25);
+servertypes[7]=new serverType("SSH",6,22);
+servertypes[8]=new serverType("TELNET",6,23);
+servertypes[9]=new serverType("TFTP",17,69);
+servertypes[10]=new serverType("WEB",6,80);
+
+function cbClick() {
+	with ( document.addVrtSrv ) {
+		var idx = srvname.selectedIndex;	
+		for( var i=0;i<servertypes.length;i++)
+		{
+		  if(srvname.options[idx].value == servertypes[i].name)
+			{
+				inprt.value = servertypes[i].port;
+				srvprt.value = servertypes[i].port;
+				if(servertypes[i].protocol==6) protocol.selectedIndex = 0;
+				if(servertypes[i].protocol==17)protocol.selectedIndex = 1;
+				break;
+			}
+		}		
+	}
+}
+
+function checkOpenPort(startport, endport)
+{
+	var openedPort = new Array();
+	var rmtaccPort = new Array();
+	<VWS_FUNCTION (void*)showGWOpendPort();>
+	
+	for( var i=0; i<openedPort.length; i++ )
+	{
+		if( ((startport>=openedPort[i].startPort) && (startport<=openedPort[i].endPort)) ||
+			((endport>=openedPort[i].startPort) && (endport<=openedPort[i].endPort)) ||
+			((startport<=openedPort[i].startPort) && (endport>=openedPort[i].endPort)) )
+		{
+			alert('The port that you assign has been occupied by '+openedPort[i].srvName+'('+openedPort[i].startPort+'-'+ openedPort[i].endPort+'),please reinput !');
+			return false;
+		}
+	}
+	for ( var i=0; i<rmtaccPort.length; i++)
+	{
+		if ((startport<=rmtaccPort[i].startPort) && (endport>=rmtaccPort[i].endPort))
+		{
+			alert("Sorry,the inputed port has been occupied by remote access.please input one other port!");
+			return false;
+		}
+	}
+	
+	return true;
+}
+
+function btnApply() {
+	with ( document.addVrtSrv ) {		
+	//add by ramen 20090609 to check server name
+	     if(radiosrv[1].checked){
+	     	if(!checkSpecialChar(txtsrvname.value,1))
+	     	   {
+	     	   	alert("Invalid characters,please reinput!");
+	     	   	return false;
+	     	   }
+		
+	     }
+	//end by ramen
+
+		//add at 20090805 to check wan ip
+		fromwanitf.value="any";
+		
+		if ( inprt.value == '' || !retPort.test(inprt.value) ) {
+			msg = 'The WAN port' + inprt.value + ' is unvalid.';	
+			alert(msg);
+			return false;
+		}
+	
+		if ( srvprt.value == '' || !retPort.test(srvprt.value) ) {
+    		msg = 'The LAN Open port' + srvprt.value + 'is unvalid.';
+    		alert(msg);
+    		return false;
+   		}
+		
+		var inrangevalue = inprt.value;
+		var invalue = inrangevalue.split(':');
+		var startPort;
+		var endPort;
+		var wanOpenPortRange=0;
+		var wanOpenPortRangeInterval=0;
+		if(inrangevalue.match("[:]") == null)
+		{
+			startPort=parseInt(invalue[0]);
+			endPort=parseInt(invalue[0]);
+		}
+		else
+		{
+			startPort=parseInt(invalue[0]);
+			endPort=parseInt(invalue[1]);
+			wanOpenPortRange=1;
+			wanOpenPortRangeInterval=endPort-startPort;
+		}
+		if (startPort > endPort || startPort<1 || endPort>65535)
+		{
+			msg = 'Invalid WAN port!';
+			alert(msg);
+			return false;
+		}
+		//if ( !checkOpenPort(startPort, endPort) ) {
+		//	inprt.focus();
+		//	return false;
+		//}
+//add by ramen to support lan port range
+		inrangevalue=srvprt.value;
+		invalue = inrangevalue.split(':');
+		if(inrangevalue.match("[:]") == null)
+		{
+			startPort=parseInt(invalue[0]);
+			endPort=parseInt(invalue[0]);
+		}
+		else
+		{
+		    if(!wanOpenPortRange)
+			     {
+							msg = 'Invalid LAN Open port range!';
+							alert(msg);
+							return false;
+				 }
+			startPort=parseInt(invalue[0]);
+			endPort=parseInt(invalue[1]);
+
+		}
+
+		if (startPort > endPort || startPort<1 || endPort>65535)
+		{
+			msg = 'Invalid LAN Open port!';
+			alert(msg);
+			return false;
+		}
+		if((endPort-startPort)&&(wanOpenPortRangeInterval!=(endPort-startPort))){
+		   msg="The interval of lan&wan port should be equal!";
+		   alert(msg);
+		   return false;
+		}
+
+		if (!checkIP(srvaddr))
+			return false;
+		if(srvaddr.value==
+		<VWS_FUNCTION (void*)LanItfIp();>
+		)
+		{
+		alert("It's modem's IP.please input an valid IP from LAN");
+		srvaddr.focus();
+		return false;
+		}
+		if (!Lan1EqLan2(srvaddr.value, lanmask, lanip, lanmask)) {
+			alert("Invalid LAN IP address.");
+		srvaddr.focus();
+		return false;
+		}
+	}
+	if(curTblNum >= 49)
+	{
+		alert('Virtual service number should be less than 48!');
+		return false;
+	}
+}
+</script>
+<link href="stylemain.css" rel="stylesheet" type="text/css">
+</head>
+
+
+<body>
+<blockquote>
+
+<script language="JavaScript">
+	TabHeader="Advanced";
+	SideItem="Virtual Server";
+	HelpItem="Virtual";
+</script>
+<script type='text/javascript'>
+	mainTableStart();
+	logo();
+	TopNav();
+	ThirdRowStart();
+	Write_Item_Images();
+	mainBodyStart();
+</script>
+
+<table id=box_header border=0 cellSpacing=0>
+	<tr>
+		<td class=topheader>Virtual Server</td>
+	</tr>
+	<tr>
+		<td class=content>
+			<p>The page allows you to config virtual server,so others can access the server through the Gateway.
+            </p>
+		</td>
+	</tr>
+</table>
+<br>
+<form action="form2AddVrtsrv.cgi" method=POST name="addVrtSrv">
+<table id=body_header border=0 cellSpacing=0>
+	<tr>
+		<td class=topheader>Service Type</td>
+	</tr>
+	<tr>
+		<td class=content>
+  			<table class="formarea" border="0" cellpadding="0" cellspacing="0" width="500">
+    			<tr>
+                    <td class="form_label_left">
+                    <input type="radio" name="radiosrv" value="0" checked>Usual Service Name
+                    </td>
+                    <td class='form_label_right'>
+                    <select name='srvname' size="1" style="width:200" onChange='cbClick()'>
+		            <option value="AUTH" selected>AUTH</option>
+		            <option value="DNS">DNS</option>
+		            <option value="FTP">FTP</option>
+		            <option value="IPSEC">IPSEC</option>
+		            <option value="POP3">POP3</option>
+		            <option value="PPTP">PPTP</option>
+		            <option value="SMTP">SMTP</option>
+		            <option value="SSH">SSH</option>
+		            <option value="TELNET">TELNET</option>
+		            <option value="TFTP">TFTP</option>
+		            <option value="WEB">WEB</option>
+		            </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td class='form_label_left'>
+                    <input type="radio" name="radiosrv" value="1">User-defined Service Name
+                    </td>
+                    <td class='form_label_right'>
+                    <input type='text' size="15" name="txtsrvname" maxlength="15">
+                    </td>
+                </tr>
+                <tr>
+                    <td class='form_label_left'>
+                    Protocol
+                    </td>
+                    <td class='form_label_right'>
+                    <select name='protocol' size="1" style="width:200">
+                    <option value="0">TCP</option>
+                    <option value="1">UDP</option>
+                    </select>
+                    </td>
+                </tr>
+                <tr>
+                <tr style="
+			<VWS_FUNCTION (void*)SendTagStyle();>
+			">
+                    <td class='form_label_left'>
+                    WAN Setting
+                    </td>
+                    <td class='form_label_right'>
+                    <select name='wansetting' size="1" style="width:200" ONCHANGE="wansettingchange();">
+                    <option value="0">Interface</option>
+                    <option value="1">Ip Address</option>
+                    </select>
+                    </td>
+                </tr>
+                <tr id="fromwanipid" style="
+			<VWS_FUNCTION (void*)SendTagStyle();>
+			">
+                    <td class='form_label_left'>WAN Ip Address</td>
+                    <td class='form_label_right'>
+                    <input type='text' size="15" name="fromwanip" maxlength="15">
+                    </td>
+                </tr>
+                <tr id="wanitfselectid" style="
+			<VWS_FUNCTION (void*)SendTagStyle();>
+			">
+                    <td class='form_label_left'>
+                    WAN Interface
+                    </td>
+                    <td class='form_label_right'>
+                    <select name='fromwanitf' size="1" style="width:200">
+                    <VWS_SCREEN (char*) xscrnNaptWanRouterPvcWithPPPOE[];>
+                    <option value="any">Any</option>
+                    </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td class='form_label_left'>
+                    WAN Port
+                    </td>
+                    <td class='form_label_right'>
+                    <input type='text' size="15" name="inprt">(ex. 5001:5010)
+                    </td>
+                </tr>
+                <tr>
+                    <td class='form_label_left'>
+                    LAN Open Port
+                    </td>
+                    <td class='form_label_right'>
+                    <input type='text' size="15" name="srvprt">
+                    </td>
+                </tr>
+                <tr>
+                    <td class='form_label_left'>
+                    LAN Ip Address
+                    </td>
+                    <td class='form_label_right'>
+                    <input type='text' size="15" name="srvaddr" maxlength="15">
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+<br>
+<p align=center>
+<INPUT TYPE="hidden" NAME="wanIpOrItf" VALUE="itf">
+<INPUT TYPE="hidden" NAME="submit.htm?virtualSrv.htm" VALUE=<VWS_FUNCTION (void*)SendKeyCSRF();>>
+<input type="submit" value="Apply Changes" name="save" onClick="return btnApply();">
+</p>
+</form>
+<form method=POST Action="form2naptitfdel.cgi">
+<INPUT TYPE="HIDDEN" NAME="actiontype" VALUE="" >
+<INPUT TYPE="HIDDEN" NAME="natitfcmd" VALUE="" >
+<INPUT TYPE="HIDDEN" NAME="state" VALUE="" >
+<INPUT TYPE="HIDDEN" NAME="itf1" VALUE="" >
+<INPUT TYPE="HIDDEN" NAME="itf2" VALUE="" >
+<INPUT TYPE="HIDDEN" NAME="wanport" VALUE="" >
+<INPUT TYPE="HIDDEN" NAME="instnum" VALUE="" >
+<table id=body_header border=0 cellSpacing=0>
+	<tr>
+		<td class=topheader>Current Virtual Server Forwarding Table</td>
+	</tr>
+	<tr>
+		<td class=content>
+  			<table class=formlisting border=0>
+    			<tr class=form_label_row >
+                    <td class='form_label_col'>
+                    <b>ServerName</b>
+                    </td>
+                    <td class='form_label_col'>
+                    <b>Protocol</b>
+                    </td>
+                    <td class='form_label_col'>
+                    <b>Local IP Address</b>
+                    </td>
+                    <td class='form_label_col'>
+                    <b>Local Port</b>
+                    </td>
+                    <td class='form_label_col' style="
+			<VWS_FUNCTION (void*)SendTagStyle();>
+			">
+                    <b>WAN IP Address</b>
+                    </td>
+                    <td class='form_label_col'>
+                    <b>WAN Port</b>
+                    </td>
+                    <td class='form_label_col'>
+                    <b>State</b>
+                    </td>
+                    <td class='form_label_col'>
+                    <b>Action</b>
+                    </td>
+                </tr>
+                <VWS_FUNCTION (void*)showVrtSrvTable();>
+            </table>
+        </td>
+    </tr>
+</table>
+<INPUT TYPE="HIDDEN" NAME="submit.htm?virtualSrv.htm" VALUE=<VWS_FUNCTION (void*)SendKeyCSRF();> >
+</form>
+<script language="JavaScript">
+function natItfActionFunc( form , actiontype, natitfcmd, state, itf1, itf2,wanport,instnum){
+  form.elements[0].value=actiontype;
+  form.elements[1].value=natitfcmd;
+  form.elements[2].value=state;
+  form.elements[3].value=itf1;
+  form.elements[4].value=itf2;
+  form.elements[5].value=wanport;
+  form.elements[6].value=instnum;
+  form.submit();
+}
+</script>
+<script>
+	     			 document.addVrtSrv.inprt.value = servertypes[0].port;
+				document.addVrtSrv.srvprt.value = servertypes[0].port;
+				if(servertypes[0].protocol==6) document.addVrtSrv.protocol.selectedIndex = 0;
+				if(servertypes[0].protocol==17)document.addVrtSrv.protocol.selectedIndex = 1;
+	
+</script>
+
+<script type='text/javascript'>
+	mainBodyEnd();
+	ThirdRowEnd();
+	Footer()
+	mainTableEnd()
+</script>
+
+</blockquote>
+</body>
+
+</html>
+
+
+

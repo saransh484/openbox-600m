@@ -1,0 +1,814 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta HTTP-EQUIV="Pragma" CONTENT="no-cache">
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<script type="text/javascript" src="util.js"></script>
+<script type="text/javascript" src="share.js"></script>
+<link rel="stylesheet" type="text/css" href="stylemain.css">
+<title>
+ Wireless Router
+</title>
+<script>
+<VWS_FUNCTION (void*)WebShowModemName();>
+<VWS_FUNCTION (void*)WebShowHardwareVer();>
+<VWS_FUNCTION (void*)WebShowFirmwareVer();>
+<VWS_FUNCTION (void*)WebShowStatusCheckPppoeUser();>
+</script>
+<style type="text/css">
+.wizard_step{
+ background: #404343;
+    width: 842px;
+ margin: 0 auto;
+}
+.wizard_main{
+ padding-bottom: 10px;
+}
+.wizard_main h2{
+ text-align: left;
+ color: #fff;
+ font-size: 18px;
+ padding: 0 60px;
+ font-weight: normal;
+}
+.wizard_main h2 span{
+ color: #ccc;
+ font-size: 14px;
+ padding-right: 10px;
+}
+.wizard_main h2 img{
+ background: url(line.jpg) repeat-x;
+ width: 360px;
+ height: 1px;
+ padding-left: 10px;
+}
+.wizard_main h2 i{
+ background: #ccc;
+ width: 50px;
+ height:20px
+}
+.image_01{
+ background:url(pc.jpg) 10px 0 no-repeat;
+ width: 134px;
+ height: 117px;
+}
+.image_02{
+ background:url(connect_yes.jpg) 5px 15px no-repeat;
+ width: 114px;
+ height: 117px;
+}
+.image_03{
+ background:url(route.jpg) no-repeat;
+ width: 136px;
+ height: 117px;
+}
+.image_03_N300{
+ background:url(route_N300.jpg) no-repeat;
+ width: 100px;
+ height: 117px;
+}
+.image_04{
+ background:url(connect_no.jpg) 5px 15px no-repeat;
+ width: 114px;
+ height: 117px;
+}
+.image_05{
+ background:url(global_no.jpg) 10px 0 no-repeat;
+ width: 136px;
+ height: 117px;
+}
+.image_06{
+ background:url(global_yes.jpg) 10px 0 no-repeat;
+ width: 136px;
+ height: 117px;
+}
+.setting_title{
+ background-color: #F56D23;
+    color: #000;
+ font-size: 14px;
+    font-weight: bold;
+    height: 25px;
+    padding-left: 10px;
+}
+.setting_table_save{
+ margin: 20px auto;
+    width: 500px;
+ text-align: left;
+}
+.setting_table_save tr{
+ text-align: right;
+}
+.setting_table_save td{
+ text-align: center;
+}
+.setting_table_save a{
+ text-decoration: none;
+ color: #fff;
+ font-size: 14px;
+}
+.setting_table_save input{
+ padding: 5px 20px;
+ font-size: 14px;
+}
+.wizard_step{
+ background: #404343;
+    width: 842px;
+ margin: 0 auto;
+}
+.setting_table_local{
+ background: #d4d4d4;
+ margin: 0 auto;
+    width: 720px;
+ text-align: left;
+}
+.setting_client{
+ padding-left: 15px;
+}
+.wizard_title{
+ background: #F56D23;
+}
+</style>
+<script language="javascript">
+function updateChanX()
+{
+ document.getElementById("id_checkpppoeuser").style.display = 'none';
+ if(document.getElementById("connect_select").value=="0")
+ {
+  document.getElementById("connect_PPPoE").style.display = 'block';
+  document.getElementById("connect_static").style.display = 'none';
+  document.getElementById("wantype").innerText = 'PPPoE';
+  document.getElementById("id_checkpppoeuser").style.display = 'block';
+ }
+ else if(document.getElementById("connect_select").value=="2")
+ {
+  document.getElementById("connect_static").style.display = 'block';
+  document.getElementById("connect_PPPoE").style.display = 'none';
+  document.getElementById("wantype").innerText = 'Static';
+ }
+ else
+ {
+  document.getElementById("connect_PPPoE").style.display = 'none';
+  document.getElementById("connect_static").style.display = 'none';
+  document.getElementById("wantype").innerText = 'DHCP';
+ }
+}
+function updateChan()
+{
+ if(statuscheckpppoeuser == '0')
+ {
+  document.getElementById("connect_select").selectedIndex=1;
+ }
+ updateChanX();
+}
+<VWS_FUNCTION (void*)webGetLanIpMask();>
+function validateIP(ip, msg) {
+ if (ip.value == "") {
+  alert(msg + ' cannot be empty! It should be filled with 4 digit numbers as xxx.xxx.xxx.xxx.');
+  ip.value = ip.defaultValue;
+  ip.focus();
+  return false;
+ }
+ var str = ip.value;
+ var count = 0;
+ for (var i = 0; i < str.length; i++) {
+  if ((str.charAt(i) >= '0' && str.charAt(i) <= '9')) continue;
+  if (str.charAt(i) == '.') {
+   count++;
+   continue;
+  }
+  alert('Invalid '+ msg+' value. It should be the decimal number (0-9).');
+  ip.value = ip.defaultValue;
+  ip.focus();
+  return false;
+ }
+ if (count != 3) {
+  alert('Invalid '+ msg+' value. It should be filled with 4 digit numbers as xxx.xxx.xxx.xxx.');
+  ip.focus();
+  return false;
+ }
+ if (IsLoopBackIP(ip.value) == 1) {
+  alert(msg + ' invalid.');
+  ip.value = ip.defaultValue;
+  ip.focus();
+  return false;
+ }
+ if (!checkDigitRange(ip.value, 1, 1, 223)) {
+  alert(msg + ' has an invalid IP address range in 1st digit. It should be 1-223.');
+  ip.value = ip.defaultValue;
+  ip.focus();
+  return false;
+ }
+ if (!checkDigitRange(ip.value, 2, 0, 255)) {
+  alert(msg + ' has an invalid IP address range in 2nd digit. It should be 0-255.');
+  ip.value = ip.defaultValue;
+  ip.focus();
+  return false;
+ }
+ if (!checkDigitRange(ip.value, 3, 0, 255)) {
+  alert(msg + ' has an invalid IP address range in 3rd digit. It should be 0-255.');
+  ip.value = ip.defaultValue;
+  ip.focus();
+  return false;
+ }
+ if (!checkDigitRange(ip.value, 4, 1, 254)) {
+  alert(msg + ' has an invalid IP address range in 4th digit. It should be 1-254.');
+  ip.value = ip.defaultValue;
+  ip.focus();
+  return false;
+ }
+ return true;
+}
+function includeSpace(str)
+{
+  for (var i=0; i<str.length; i++) {
+   if ( str.charAt(i) == ' ' ) {
+   return true;
+ }
+  }
+  return false;
+}
+function isValidWPAPasswd(str)
+{
+ var patrn=/^[a-zA-Z0-9!#$%&()*+,-./:;=?@[\]^_`{|}~<>]{1}[a-zA-Z0-9!#$%&()*+,-./:;=?@[\]^_`{|}~<>\x20]{6,62}[a-zA-Z0-9!#$%&()*+,-./:;=?@[\]^_`{|}~<>]{1}$/;
+ if (!patrn.exec(str)) return false ;
+ if(str.indexOf("  ") != -1)
+  return false;
+ return true;
+}
+function includeSpecialKey(str)
+{
+  for (var i=0; i<str.length; i++) {
+   if (( str.charAt(i)== ' ' ) || ( str.charAt(i)== '%' )
+ || ( str.charAt(i)== '\\' ) || ( str.charAt(i)== '\'' )
+   || ( str.charAt(i)== '?' )
+        ||( str.charAt(i)== '&' ) ||( str.charAt(i)== '"' )) {
+   return true;
+ }
+  }
+  return false;
+}
+function includeChinese(str)
+{
+ for (var i=0; i<str.length; i++) {
+  if (str.charCodeAt(i) > 128) {
+   return true;
+  }
+ }
+ return false;
+}
+function saveChanges()
+{
+ with(document.form2WizardSetup)
+ {
+  if(document.getElementById("connect_select").value=="2")
+  {
+   if (!validateIP(staip_ipaddr, "IP Address")) {
+    staip_ipaddr.focus();
+    return false;
+   }
+   if (Lan1EqLan2(staip_ipaddr.value, lanmask, lanip, lanmask)) {
+    alert("WAN IP and LAN IP must be on different networks!");
+    staip_ipaddr.focus();
+    return false;
+   }
+   if (staip_netmask.value != "") {
+    if (!checkMask(staip_netmask)) {
+     staip_netmask.focus();
+     return false;
+    }
+    d1 = getDigit(staip_netmask.value, 1);
+    d2 = getDigit(staip_netmask.value, 2);
+    d3 = getDigit(staip_netmask.value, 3);
+    d4 = getDigit(staip_netmask.value, 4);
+    if ((d1 == 0) || (d4 == 254) || ((d1 == 255) && (d2 == 255) && (d3 == 255) && (d4 == 255))) {
+     alert('Invalid ip netmask address!');
+     staip_netmask.focus();
+     return false;
+    }
+   }
+   if (!validateIP(staip_gateway, "Gateway IP")) {
+    staip_gateway.focus();
+    return false;
+   }
+   if (!Lan1EqLan2(staip_ipaddr.value, staip_netmask.value, staip_gateway.value, staip_netmask.value)) {
+    alert("WAN and gateway must be on the same network!");
+    staip_gateway.focus();
+    return false;
+   }
+   if (staip_ipaddr.value == staip_gateway.value) {
+    alert("WAN and gateway must be different!");
+    staip_gateway.focus();
+    return false;
+   }
+   if (!validateIP(wan_dns1, "Primary DNS")) {
+    wan_dns1.focus();
+    return false;
+   }
+   if (wan_dns1.value == staip_ipaddr.value) {
+    alert("DNS IP and WAN IP must be different!");
+    wan_dns1.focus();
+    return false;
+   }
+   if (Lan1EqLan2(wan_dns1.value, lanmask, lanip, lanmask)) {
+    alert("DNS IP and LAN IP must be on different networks!");
+    wan_dns1.focus();
+    return false;
+   }
+   if (wan_dns2.value != "0.0.0.0") {
+    if (!validateIP(wan_dns2, "Secondary DNS")) {
+     wan_dns2.focus();
+     return false;
+    }
+    if (wan_dns2.value == wan_dns1.value) {
+     alert("Secondary DNS and Primary DNS must be different!");
+     wan_dns2.focus();
+     return false;
+    }
+    if (wan_dns2.value == staip_ipaddr.value) {
+     alert("DNS IP and WAN IP must be different!");
+     wan_dns2.focus();
+     return false;
+    }
+    if (Lan1EqLan2(wan_dns2.value, lanmask, lanip, lanmask)) {
+     alert("DNS IP and LAN IP must be on different networks!");
+     wan_dns2.focus();
+     return false;
+    }
+   }
+  }
+  else if(document.getElementById("connect_select").value=="0")
+  {
+   if(pppoe_usrname.value.length == 0)
+   {
+    alert('Username cannot be empty. Please try it again.');
+    pppoe_usrname.focus();
+    return false;
+   }
+   else
+   {
+    if(!checkSpecialChar(pppoe_usrname.value, 1))
+    {
+     alert('Illegal characters in the username!');
+     pppoe_usrname.focus();
+     return false;
+    }
+   }
+   if(pppoe_psword.value.length == 0)
+   {
+    alert('Password cannot be empty. Please try it again.');
+    pppoe_psword.focus();
+    return false;
+   }
+   else
+   {
+    if(!checkSpecialChar(pppoe_psword.value, 1))
+    {
+     alert('Illegal characters in the password!');
+     pppoe_psword.focus();
+     return false;
+    }
+   }
+  }
+  if(!checkSpecialCharExcludeSpace(wizardstep4_ssid.value, 1))
+  {
+   alert('Invalid SSID. Some special characters  \\\'" are not allowd. ');
+   wizardstep4_ssid.focus();
+   return false;
+  }
+  var str = wizardstep4_pskpwd.value;
+  if(str.length == 0)return true;
+  if (str.length != 64)
+  {
+   if (str.length < 8)
+   {
+    alert('Pre-Shared Key value should be set at least 8 characters.');
+    wizardstep4_pskpwd.focus();
+    return false;
+   }
+   if (str.length > 63)
+   {
+    alert('Pre-Shared Key value should be less than 63 characters.');
+    wizardstep4_pskpwd.focus();
+    return false;
+   }
+   if(!isValidWPAPasswd(str))
+   {
+    alert('Pre-Shared Key value has illegal characters.Some special characters  \\\'" are not allowd. ');
+    return false;
+   }
+   wizardstep4_pskFormat.value=0;
+  }
+  else
+  {
+   for (var i=0; i<str.length; i++)
+   {
+    if ( (str.charAt(i) >= '0' && str.charAt(i) <= '9') || (str.charAt(i) >= 'a' && str.charAt(i) <= 'f') || (str.charAt(i) >= 'A' && str.charAt(i) <= 'F') )
+    {
+     continue;
+    }
+    alert("Invalid Pre-Shared Key value. It should be in hex number (0-9 or a-f).");
+    wizardstep4_pskpwd.focus();
+    return false;
+   }
+   wizardstep4_pskFormat.value=1;
+  }
+ }
+ return true;
+}
+var wtime;
+function timerStart()
+{
+ if (wtime >= 0)
+ {
+  document.form2WizardSetup.checkpppoeuser.value = 'Detecting, '+wtime+'s';
+        document.form2WizardSetup.connecttype.disabled = true;
+        document.form2WizardSetup.pppoe_usrname.disabled = true;
+        document.form2WizardSetup.pppoe_psword.disabled = true;
+        document.form2WizardSetup.wizardstep4_ssid.disabled = true;
+        document.form2WizardSetup.wizardstep4_pskpwd.disabled = true;
+  document.form2WizardSetup.checkpppoeuser.disabled = true;
+  document.form2WizardSetup.save.disabled = true;
+  wtime--;
+  setTimeout("timerStart()",1000);
+ }
+ else
+ {
+        document.form2WizardSetup.connecttype.disabled = false;
+        document.form2WizardSetup.pppoe_usrname.disabled = false;
+        document.form2WizardSetup.pppoe_psword.disabled = false;
+        document.form2WizardSetup.wizardstep4_ssid.disabled = false;
+        document.form2WizardSetup.wizardstep4_pskpwd.disabled = false;
+  document.form2WizardSetup.checkpppoeuser.disabled = false;
+  document.form2WizardSetup.save.disabled = false;
+  document.form2WizardSetup.checkpppoeuser.value = "Account detection";
+  document.form2WizardSetup.statuscheckpppoeuser.value = "2";
+  document.form2WizardSetup.submit();
+ }
+}
+function pppoeSaveChanges()
+{
+ if(document.form2WizardSetup.pppoe_usrname.value.length == 0)
+ {
+  alert('Username cannot be empty. Please try it again.');
+  document.form2WizardSetup.pppoe_usrname.focus();
+  return false;
+ }
+ else
+ {
+  if(!checkSpecialChar(document.form2WizardSetup.pppoe_usrname.value, 1))
+  {
+   alert('Illegal characters in the username!');
+   document.form2WizardSetup.pppoe_usrname.focus();
+   return false;
+  }
+ }
+ if(document.form2WizardSetup.pppoe_psword.value.length == 0)
+ {
+  alert('Password cannot be empty. Please try it again.');
+  document.form2WizardSetup.pppoe_psword.focus();
+  return false;
+ }
+ else
+ {
+  if(!checkSpecialChar(document.form2WizardSetup.pppoe_psword.value, 1))
+  {
+   alert('Illegal characters in the password!');
+   document.form2WizardSetup.pppoe_psword.focus();
+   return false;
+  }
+ }
+ return true;
+}
+function onClickCheckPppoeUser()
+{
+ if(true == pppoeSaveChanges())
+ {
+  document.form2WizardSetup.statuscheckpppoeuser.value = "1";
+  document.form2WizardSetup.submit();
+  return true;
+ }
+ else
+ {
+  return false;
+ }
+}
+function postload()
+{
+ if('1' == document.form2WizardSetup.statuscheckpppoeuser.value)
+ {
+  wtime = 10;
+  timerStart();
+ }
+ else if('11' == document.form2WizardSetup.statuscheckpppoeuser.value)
+ {
+  document.getElementById("id_noconnected").style.display = 'block';
+ }
+ else if('12' == document.form2WizardSetup.statuscheckpppoeuser.value)
+ {
+  document.getElementById("id_noack").style.display = 'block';
+ }
+ else if('13' == document.form2WizardSetup.statuscheckpppoeuser.value)
+ {
+  document.getElementById("id_notpass").style.display = 'block';
+ }
+ else if('14' == document.form2WizardSetup.statuscheckpppoeuser.value)
+ {
+  document.getElementById("id_wanclass").className = 'image_02';
+  document.getElementById("id_pass").style.display = 'block';
+ }
+ else
+ {
+  document.form2WizardSetup.statuscheckpppoeuser.value = "0";
+ }
+ var internetip = document.getElementById("id_internetip").innerText;
+ if(internetip.indexOf("0.0.0.0") < 0 )
+ {
+  document.getElementById("id_wanclass").className = 'image_02';
+  document.getElementById("id_wanclass_global").className = 'image_06';
+ }
+ else
+ {
+  document.getElementById("id_wanclass").className = 'image_04';
+  document.getElementById("id_wanclass_global").className = 'image_05';
+ }
+}
+</script>
+</head>
+<body onload="updateChan()">
+<div class="wizard_step">
+<table class="productInfo" border="0" cellpadding="0" cellspacing="0" width="100%">
+    <tbody>
+    <tr>
+  <td align="left" height="30" bgcolor="#404343" colspan="1">&nbsp;&nbsp;&nbsp;&nbsp;Product Page:
+            <script>
+                document.write(ModemVer);
+            </script>
+        </td>
+  <td align="right" height="30" bgcolor="#404343" colspan="2">Hardware version:
+<script>
+  document.write(HardwareVer);
+</script>
+&nbsp;&nbsp;&nbsp;&nbsp;Firmware Version:
+            <script>
+                document.write(FirmwareVer);
+            </script>
+            &nbsp;&nbsp;&nbsp;&nbsp;
+        </td>
+    </tr>
+    </tbody>
+</table>
+<table border="0" cellpadding="0" cellspacing="0" width="100%" class="class_noframe">
+    <tbody>
+    <tr>
+        <td align="left"><a href="http://www.dlink.com.tw/" target="_blank"><img src="head_01.gif" border="0"></a></td>
+        <td background="head_02.gif" width="600"></td>
+        <td align="right"><img src="head_03.gif"></td>
+    </tr>
+    </tbody>
+</table>
+<div class="wizard_main">
+    <h2>NETWORK <span>Map</span><img src="line.jpg"/></h2>
+ <form action="form2WizardSetup.cgi" method=POST name="form2WizardSetup">
+     <table class="setting_table_local">
+         <tr>
+             <td align="center" width="90" class="setting_client" height="30">Client</td>
+    <td align="center" width="122"> </td>
+             <td align="center" width="136">Router</td>
+    <td align="center" width="98"> </td>
+             <td align="center" width="136">Internet</td>
+         </tr>
+     </table>
+     <table class="setting_table_local">
+         <tr>
+             <td class="image_01"></td>
+             <td class="image_02"></td>
+             <td class="image_03"></td>
+             <td id="id_wanclass" class="image_04"></td>
+             <td id="id_wanclass_global" class="image_05"></td>
+         </tr>
+     </table>
+     <table class="setting_table_local">
+         <tr>
+             <td class="setting_client" width="288" height="30">LAN IP
+<VWS_SCREEN (char*) xscrnLanIPAddr[];>
+</td>
+             <td id="id_internetip" width="322">Internet IP
+<VWS_FUNCTION (void*)WebShowSimpleWizardWanIP();>
+</td>
+             <td id="wantype">DHCP</td>
+         </tr>
+     </table>
+  <br>
+     <table width="500" cellpadding="0" cellspacing="0" class="setting_table_local">
+         <tr>
+             <td class="setting_title">WAN Setup</td>
+         </tr>
+         <tr>
+             <td class="wizard_main">
+                 <table width="490" border="0" align="center" class="space">
+                     <tr>
+                         <br>
+                         <td width="105">
+                             Connect type:
+                         </td>
+                         <td>
+                             <select size="1" name="connecttype" onchange="updateChanX(this);" id="connect_select">
+                                 <option value="0">PPPoE</option>
+                                 <option value="1">DHCP</option>
+                                 <option value="2">Static</option>
+                             </select>
+                         </td>
+                     </tr>
+                 </table>
+                 <table width="490" border="0" align="center" class="space" id="connect_PPPoE" style="display:block">
+                     <tr>
+                         <td width="105">
+                             User Name:
+                         </td>
+                         <td>
+        <input type="text" name="pppoe_usrname" maxlength="256" size="25" value=
+<VWS_SCREEN (char*) xscrnWanpppoe_username[];>
+>
+                         </td>
+                     </tr>
+                     <tr>
+                         <td>
+                             Password:
+                         </td>
+                         <td>
+        <input type="password" name="pppoe_psword" maxlength="256" size="25" value=
+<VWS_SCREEN (char*) xscrnWanpppoe_password[];>
+>
+                         </td>
+                     </tr>
+     </table>
+     <table width="490" border="0" align="center" id="id_checkpppoeuser" >
+      <tr style="display:none">
+       <td>
+        <script>
+        document.writeln('<input type=\"text\" name=\"statuscheckpppoeuser\" maxlength=\"64\" size=\"25\" value=\"'+statuscheckpppoeuser+'\">');
+        </script>
+       </td>
+      </tr>
+      <tr>
+       <td>
+        <input type="submit" name="checkpppoeuser" value="Account Validate" onClick="return onClickCheckPppoeUser()">
+       </td>
+       <td id="id_noconnected" style="display:none">
+        <p style="color:red">
+        The WAN port is not properly connected, please confirm the WAN port cable has been plugged in and the WAN port light is on.
+        </p>
+       </td>
+       <td id="id_noack" style="display:none">
+        <p style="color:red">
+        The PPPOE server did not respond, please confirm whether the WAN port was connected to your ISP's network.
+        </p>
+       </td>
+       <td id="id_notpass" style="display:none">
+        <p style="color:red">
+        Wrong account or password, please enter the correct Internet account and password, such as forgetting to ask your network service provider.
+        </p>
+       </td>
+       <td id="id_pass" style="display:none">
+        <p style="color:red">
+        Valid username and password.
+        </p>
+       </td>
+      </tr>
+     </table>
+                 <table width="500" cellspacing="0" cellpadding="0" border="0" align="center" id="connect_static" style="display:none;">
+                     <tr>
+                         <td colspan="2">
+                             <table width="500" cellspacing="0" cellpadding="0" border="0">
+                                 <tr>
+                                     <td colspan="2">
+                                         <table width="490" align="center" border="0" class="space">
+                                             <tr>
+                                                 <td width="105">
+                                                     IP Address:
+                                                 </td>
+                                                 <td>
+              <input type="text" name="staip_ipaddr" maxlength="15" size="16" value=
+<VWS_SCREEN (char*) xscrnWanstaip_ipaddr[];>
+>
+                                                 </td>
+                                             </tr>
+                                             <tr>
+                                                 <td>
+                                                     Subnet Mask:
+                                                 </td>
+                                                 <td>
+              <input type="text" name="staip_netmask" maxlength="15" size="16" value=
+<VWS_SCREEN (char*) xscrnWanstaip_netmask[];>
+>
+                                                 </td>
+                                             </tr>
+                                             <tr>
+                                                 <td>
+                                                     Default Gateway:
+                                                 </td>
+                                                 <td>
+              <input type="text" name="staip_gateway" maxlength="15" size="16" value=
+<VWS_SCREEN (char*) xscrnWanstaip_gateway[];>
+>
+                                                 </td>
+                                             </tr>
+                                             <tr>
+                                                 <td height="21">
+                                                     Primary DNS:
+                                                 </td>
+                                                 <td>
+<VWS_SCREEN (char*) xscrnWanpppoe_dsndns1[];>
+                                                 </td>
+                                             </tr>
+                                             <tr>
+                                                 <td>
+                                                     Secondary DNS:
+                                                 </td>
+                                                 <td>
+<VWS_SCREEN (char*) xscrnWanpppoe_dsndns2[];>
+&nbsp;(Optional)
+                                                 </td>
+                                             </tr>
+                                         </table>
+                                         <br>
+                                     </td>
+                                 </tr>
+                             </table>
+                         </td>
+                     </tr>
+                 </table>
+             </td>
+         </tr>
+     </table>
+  <br>
+  <table width="500" cellspacing="0" cellpadding="0" class="setting_table_local setting_bottom">
+         <tr>
+             <td class="setting_title">Wireless Setup</td>
+         </tr>
+         <tr>
+             <td class="wizard_main">
+                 <br>
+                 <table width="490" border="0" align="center" style="display:block" id="connect_PPPoE" class="space">
+                     <tr>
+                         <td width="105">
+                             SSID:
+                         </td>
+                         <td>
+                             <input type="text" maxlength="118" size="25" name="wizardstep4_ssid"
+<VWS_FUNCTION (void*)webShowWlanSSIDStatus();>
+<VWS_SCREEN (char*) webShowWlanSSID[];>
+>
+                         </td>
+                     </tr>
+                     <tr>
+                         <td>
+                             Key:
+                         </td>
+                         <td>
+                             <input type=text maxlength="118" size="25" name="wizardstep4_pskpwd"
+<VWS_FUNCTION (void*)webShowWlanPSKStatus();>
+<VWS_SCREEN (char*) webShowWlanPSK[];>
+>(8-63 characters or 64 hex digits)
+                         </td>
+                     </tr>
+      <tr style="display:none">
+       <td class=form_label_left>Pre-Shared Key:</td>
+       <td class=form_label_right><select size="1" name="wizardstep4_pskFormat">
+        <option value=0 >ASCII</option>
+        <option value=1 >Hex (64 characters)</option>
+        </select>
+       </td>
+      </tr>
+                     <tr>
+                         <td><br></td>
+                     </tr>
+                 </table>
+    </td>
+   </tr>
+  </table>
+  <table width="500" cellspacing="0" cellpadding="0" class="setting_table_save">
+   <tr>
+                <td width=25%></td>
+    <td width=50%>
+     <input type="submit" name="save" value="Save and Connect" onClick="return saveChanges()">
+     <input type="hidden" name="submit.htm?login.htm" value=<VWS_FUNCTION (void*)SendKeyCSRF();>>
+    </td>
+    <td width=25%><a href="wan.htm"><font size="1">Advanced Network Settings</font></a></td>
+   </tr>
+  </table>
+ </form>
+</div>
+<div class="copywright">
+<VWS_FUNCTION (void*)WebShowCopyright();>
+</div>
+</div>
+<script>
+enableTextField(document.form2WizardSetup.wan_dns1);
+enableTextField(document.form2WizardSetup.wan_dns2);
+postload();
+</script>
+</body>
+</html>
+
+

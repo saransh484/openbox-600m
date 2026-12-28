@@ -1,0 +1,306 @@
+<VWS_FUNCTION (void*)SendWebMetaStr();>
+<VWS_FUNCTION (void*)SendWebCssStr();>
+<title>Wireless Access Control</title>
+<script>
+
+function skip () { this.blur(); }
+function addClick()
+{
+	if(document.formWlAcAdd.mac.value)
+	{
+		if (!checkMacWithoutColon(document.formWlAcAdd.mac, 1))	{
+		alert("Invalid mac address!please input one valid unicast mac address!");
+			return false;
+	  }
+	document.formWlAcAdd.mac.value = document.formWlAcAdd.mac.value.toLowerCase();
+	}
+	if(document.formWlAcDel.totalNum.value == '20')
+	{
+		alert("The number of ACL rules should not be more than 20!");
+		return false;
+	}
+	return true;
+}
+
+function disableDelButton()
+{
+	disableButton(document.formWlAcDel.deleteSelFilterMac);
+	disableButton(document.formWlAcDel.deleteAllFilterMac);
+}
+
+function enableAc()
+{
+  enableTextField(document.formWlAcAdd.mac);
+}
+
+function disableAc()
+{
+  disableTextField(document.formWlAcAdd.mac);
+}
+
+function onClickUpdateState()
+{
+	if(wlanDisabled || wlanMode == 1 || wlanMode ==2)
+	{
+		disableDelButton();
+		disableButton(document.formWlAcAdd.reset);
+		disableButton(document.formWlAcAdd.addFilterMac);
+		disableCheckBox(document.formWlAcDel.wlanAcEnabled);
+		disableAc();
+	} 
+	else
+	{
+		if (document.formWlAcDel.wlanAcEnabled.checked == true)
+		{
+			document.formWlAcDel.wlanAcEnabled.value = "1";
+			enableButton(document.formWlAcAdd.reset);
+			enableButton(document.formWlAcAdd.addFilterMac);
+			enableAc();
+		}
+		else
+		{
+			document.formWlAcDel.wlanAcEnabled.value = "0";
+			disableButton(document.formWlAcAdd.reset);
+			disableButton(document.formWlAcAdd.addFilterMac);
+			disableAc();
+		}
+	}
+}
+function updateState()
+{
+	if(wlanDisabled || wlanMode == 1 || wlanMode ==2)
+	{
+		disableDelButton();
+		disableButton(document.formWlAcAdd.reset);
+		disableButton(document.formWlAcAdd.addFilterMac);
+		disableCheckBox(document.formWlAcDel.wlanAcEnabled);
+		disableAc();
+	} 
+	else
+	{
+		if (document.formWlAcDel.wlanAcEnabled.value == "1") 
+		{
+			document.formWlAcDel.wlanAcEnabled.checked = true;
+			enableButton(document.formWlAcAdd.reset);
+			enableButton(document.formWlAcAdd.addFilterMac);
+			enableAc();
+		}
+		else 
+		{
+			document.formWlAcDel.wlanAcEnabled.checked = false;
+			disableButton(document.formWlAcAdd.reset);
+			disableButton(document.formWlAcAdd.addFilterMac);
+			disableAc();
+		}
+	}
+}
+
+
+function delACLEntryCheck()
+{
+	if ( deleteClick() == true){
+		if (document.formWlAcDel.checkWPS2.value == 1){
+			if (document.formWlAcDel.wlanAcEnabled.checked == true && document.formWlAcDel.totalNum.value == 1){
+				//if (confirm("If ACL Mode is set to 'Allowed List' and ACL list has no entry, the WPS would be disabled.\nDo you sure?") == 0){
+				if (confirm("WPS will be disabled automatically if you enable the ACL feature and ACL list is empty. \nAre you sure to modify?") == 0){
+					return false;
+				}
+			}
+		}
+	} else {
+		return false;
+	}
+	
+	return true;
+}
+
+function  delEntryCheck()
+{
+	if(document.formWlAcDel.select.length)
+	{
+	  	for(i=0;i<document.formWlAcDel.select.length;i++)   
+	  	{ 
+	   		if(document.formWlAcDel.select[i].checked)
+	   			//return deleteClick();
+	   			return delACLEntryCheck();
+	  	}
+	}else
+	{
+		if(document.formWlAcDel.select.checked)
+	   		//return deleteClick();
+	   		return delACLEntryCheck();
+	}
+
+	alert("please select an entry to delete!"); 
+	return false; 
+}
+
+function deleteACLAllClick()
+{
+	if (document.formWlAcDel.checkWPS2.value == 1){
+    	if (document.formWlAcDel.wlanAcEnabled.checked == true && document.formWlAcDel.totalNum.value > 0){
+    		//if (confirm("If ACL Mode is set to 'Allowed List' and ACL list has no entry, the WPS would be disabled.\nDo you sure?") == 0){
+    		if (confirm("WPS will be disabled automatically if you enable the ACL feature and ACL list is empty. \nAre you sure to modify?") == 0){
+    			return false;
+    		}
+    	}
+	}
+
+	return deleteAllClick();
+}
+
+function saveChanges()
+{
+	if (document.formWlAcDel.checkWPS2.value == 1){
+    	if (document.formWlAcDel.wlanAcEnabled.checked == true && document.formWlAcDel.totalNum.value == 0){
+    		//if (confirm("If ACL Mode is set to 'Allowed List' and ACL list has no entry, the WPS would be disabled.\nDo you sure?") == 0){
+    		if (confirm("WPS will be disabled automatically if you enable the ACL feature and ACL list is empty. \nAre you sure to modify?") == 0){
+    			return false;
+    		}
+    	}
+    }
+	return true;
+}
+</script>
+</head>
+<body>
+<blockquote>
+
+<script language="JavaScript">
+	TabHeader="Wireless";
+	SideItem="Advanced Wireless";
+	HelpItem="wladvanced";
+</script>
+<script type='text/javascript'>
+	mainTableStart();
+	logo();
+	TopNav();
+	ThirdRowStart();
+	Write_Item_Images();
+	mainBodyStart();
+</script>
+
+<form action=form2WlAc.cgi method=POST name="formWlAcDel">
+	<table id=box_header border=0 cellSpacing=0>
+		<tr>
+			<td class=topheader>
+				Access Control List
+			</td>
+		</tr>
+		<tr>
+			<td class=content>
+				<p>
+					Only the mac address on the list can be allowed to connect to the router, when you enable Wireless Access Control Mode.
+				</p>
+			</td>
+		</tr>
+	</table>
+	<table id=body_header border=0 cellSpacing=0>
+		<tr>
+			<td class=topheader>Wireless Access Control Mode</td>
+		</tr>
+		
+		<tr>
+			<td>
+				<br>&nbsp;&nbsp;&nbsp;&nbsp;<input type="checkbox" name="wlanAcEnabled" 
+				<VWS_SCREEN (char*) webShowWlanDISABLED[];> 
+				onclick="onClickUpdateState()">Enable Wireless Access Control Mode
+			</td>
+		</tr>
+
+		<tr>
+
+			<td class=content>
+				<table class=formlisting border=0>
+					<VWS_SCREEN (char*) webShowWlanAC_LIST[];>
+				</table>				
+			</td>
+		</tr>
+	</table>	
+	
+	<br>
+	<p align="center">
+	<VWS_SCREEN (char*) webShowWPS2Check[];>
+	<input type="submit" value="Apply"  name="deleteApplySubmit" onClick="return saveChanges();">&nbsp;&nbsp;
+	<input type="submit" value="Delete Selected" name="deleteSelFilterMac" onClick="return delEntryCheck()">&nbsp;&nbsp;
+	<input type="submit" value="Delete All" name="deleteAllFilterMac" onClick="return deleteACLAllClick()">&nbsp;&nbsp;&nbsp;
+	</p>
+	<INPUT TYPE="hidden" NAME="submit.htm?wlactrl.htm" VALUE=<VWS_FUNCTION (void*)SendKeyCSRF();>>
+</form>
+
+<form action=form2WlAc.cgi method=POST name="formWlAcAdd">
+	<table id=body_header border=0 cellSpacing=0 style="display:none">
+		<tr>
+			<td class=topheader>Wireless Access Control Mode</td>
+		</tr>
+
+		<tr>
+			<td class=content align=center>
+				<table class=formarea border="0" cellpadding="0" cellspacing="0" width="450">
+
+
+
+				
+					<tr>
+						<td class=form_label_40>Wireless Access Control Mode: &nbsp;&nbsp;&nbsp;&nbsp;</td>
+						<td><select size="1" name="wlanAcEnabled" onclick="updateState()">
+							<option value=0 >Disable</option>
+							<option value=1 >Allow Listed</option>
+							<option value=2 >Deny Listed</option>
+							</select>
+						</td>						
+					</tr>
+				</table>				
+			</td>
+		</tr>
+	</table>
+
+	<p align=center  style="display:none">
+	<input type="submit" value="Apply" name="setFilterMode">&nbsp;&nbsp;
+	</p>
+
+	<table id=body_header border=0 cellSpacing=0>
+		<tr>
+			<td class=topheader style="display:none">Wireless Access Control</td>
+		</tr>
+
+		<tr>
+			<td class=content align=center>
+				<table class=formarea border="0" cellpadding="0" cellspacing="0" width="450">
+				
+					<tr>
+						<td class=form_label_40>MAC Address: &nbsp;&nbsp;&nbsp;&nbsp;</td>
+						<td><input type="text" name="mac" size="15" maxlength="12">
+     &nbsp;&nbsp;(ex. 00e086710502)
+						</td>						
+					</tr>
+					
+				</table>
+			</td>
+		</tr>
+	</table>
+
+	<p align=center>
+	<input type="submit" value="Add" name="addFilterMac" onClick="return addClick()">&nbsp;&nbsp;
+	<input type="reset" value="Cancel" name="reset">&nbsp;&nbsp;&nbsp;
+	<INPUT TYPE="hidden" NAME="submit.htm?wlactrl.htm" VALUE=<VWS_FUNCTION (void*)SendKeyCSRF();>>
+	</p> 
+</form>
+
+<script>
+<VWS_SCREEN (char*) webShowWlanAC_INIT[];>
+
+updateState();
+</script>
+<script type='text/javascript'>
+	mainBodyEnd();
+	ThirdRowEnd();
+	Footer()
+	mainTableEnd()
+</script>
+
+</blockquote>
+</body>
+</html>
+
+

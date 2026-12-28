@@ -1,0 +1,42 @@
+<VWS_FUNCTION (void*)SendWebMetaStr();>
+<VWS_FUNCTION (void*)SendWebCssStr();>
+<title>UploadError</title>
+<link href="stylemain.css" rel="stylesheet" type="text/css">
+</head>
+
+<body>
+<blockquote>
+<script language="JavaScript">
+	TabHeader="Maintenance";
+	SideItem="Firmware Upgrade";
+	HelpItem="firmwareupdate";
+</script>
+<script type='text/javascript'>
+mainTableStart();
+logo();
+TopNav();
+ThirdRowStart();
+Write_Item_Images();
+mainBodyStart();
+</script>
+
+<h3>
+<VWS_FUNCTION (void*)GetUploadErrorInfo();>
+</h3>
+<form>
+<input onclick="history.go (-1)" value="&nbsp;&nbsp;
+<VWS_FUNCTION (void*)GetUploadErrorBack();>
+&nbsp;&nbsp;" name="Back" type="button">
+</form>
+
+<script type='text/javascript'>
+	mainBodyEnd();
+	ThirdRowEnd();
+	Footer()
+	mainTableEnd()
+</script>
+</blockquote>
+</body>
+</html>
+
+

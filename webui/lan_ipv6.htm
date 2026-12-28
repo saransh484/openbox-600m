@@ -1,0 +1,556 @@
+<VWS_FUNCTION (void*)SendWebMetaStr();>
+<VWS_FUNCTION (void*)SendWebCssStr();>
+<title>LAN IPv6 Setup</title>
+<SCRIPT>
+
+
+function ramodechange(obj)
+{
+	with ( document.forms[0] ) 
+	{
+		if(obj.value == "0")
+		{
+			raSetup.style.display = "none";
+		}
+		else
+		{
+			raSetup.style.display = "block";
+		}
+	}
+}
+function dhcp6modechang()
+{
+	var idx = document.getElementById('dhcp6mode').selectedIndex;
+	if (idx == 1) {
+		document.getElementById('dhcp6server_block').style.display = "block";
+		dhcp6manualmodechang();
+	} else {
+		document.getElementById('dhcp6server_block').style.display = "none";
+	}
+}
+function dhcp6manualmodechang()
+{
+	var idx = document.getElementById('manualmode').selectedIndex;
+	
+	if (idx == 1) 
+		document.getElementById('dhcp6manual_block').style.display = "inline";
+	else
+		document.getElementById('dhcp6manual_block').style.display = "none";
+}
+function dhcpv6saveChanges()
+{
+	//var idx = $('dhcp6mode').selectedIndex;
+	var idx = document.getElementById('dhcp6mode').selectedIndex;
+	if(idx!=1)
+		 return true;
+
+	var ipv6s = new Array;
+	ipv6s=[
+			['dhcp6dPoolS','DHCPV6 Pool Start Address',1],
+			['dhcp6dPoolE','DHCPV6 Pool End Address',0],
+			['dns1','DNS Server 1',0],
+			['dns2','DNS Server 2',0],
+			['dns3','DNS Server 3',0]
+	];
+	
+	for (var i=0;i<ipv6s.length;i++){ 
+		if($(ipv6s[i][0]).value=='' && ipv6s[i][2])
+		{
+			alert(ipv6s[i][1]+' can not be empty!');
+			return false;
+		}
+		if($(ipv6s[i][0]).value!=''&&!isIpv6Address($(ipv6s[i][0]).value))
+			{	
+
+				alert(ipv6s[i][1]+' is invalid!');
+				$(ipv6s[i][0]).focus();
+				return false;
+			}
+	}
+
+	var nums = new Array;
+	nums=[
+			['pltime','Preferred Time ',1],
+			['vltime','Valid Time',1],
+			['prefixlength','Prefix Length',1]
+	];
+
+	for (var i=0;i<nums.length;i++){ 
+		if(!isNumber($(nums[i][0]).value))
+		{	
+			alert('Please input a valid number for '+nums[i][1]);
+			$(nums[i][0]).focus();
+			return false;
+		}
+	}
+	
+	if(parseInt($('vltime').value)<parseInt($('pltime').value))
+	{
+			alert("Valid Time must be larger than Preferred Time!");
+			return false;
+	}
+	if(parseInt($('prefixlength').value)<16||parseInt($('prefixlength').value)>64)
+	{
+			alert("Prefix Length should be between 16 and 64!");
+			return false;
+	}
+
+	return true;
+	
+}
+
+//IPv6
+
+function lansaveChangesv6()
+{
+	if (document.tcpip6.ip6.value=="") {
+		alert("Please input address!");
+		document.tcpip6.ip6.focus();
+		return false;
+	}
+	
+	if (! isIpv6Address( document.tcpip6.ip6.value)) {
+		alert("Invalid address.");
+		document.tcpip6.ip6.focus();
+		return false;
+	}
+
+	if (!isLinkLocalIpv6Address(document.tcpip6.ip6.value))
+	{
+
+		alert("Please input link-local address!");
+		document.tcpip6.ip6.focus();
+		return false;
+	}	
+	
+	return true;
+}
+
+function RATypeClick()
+{
+	if(document.ra.raEnable.checked == true){
+		if (document.getElementById)  // DOM3 = IE5, NS6
+		{
+			document.getElementById('raSetup').style.display = 'block';
+			document.getElementById('raMode').style.display = 'block';
+			document.getElementById('raParameter').style.display = 'block';
+			if(document.ra.prefixmode.value == "0")
+				document.getElementById('raSetup').style.display = 'none';
+			
+		}else {
+			if (document.layers == false) // IE4
+			{
+				document.all.raSetup.style.display = 'block';
+				document.all.raMode.style.display = 'block';
+				document.all.raParameter.style.display = 'block';
+				if(document.ra.prefixmode.value == "0")
+					document.all.raSetup.style.display = 'none';
+				
+			}
+		}		
+	}else{
+		if (document.getElementById)  // DOM3 = IE5, NS6
+		{
+			document.getElementById('raSetup').style.display = 'none';
+			document.getElementById('raMode').style.display = 'none';
+			document.getElementById('raParameter').style.display = 'none';
+		}else {
+			if (document.layers == false) // IE4
+			{
+				document.all.raSetup.style.display = 'none';
+				document.all.raMode.style.display = 'none';
+				document.all.raParameter.style.display = 'none';
+			}
+		}
+	}
+}
+
+function rasaveChangesv6()
+{
+	if(document.ra.raEnable.checked == true){
+		var max = getDigit(document.ra.radvdMaxInter.value, 1);
+		var min = getDigit(document.ra.radvdMinInter.value, 1);
+		
+		if(max<4 || max>1800){
+			alert("Max Interval should be between 4 and 1800!");
+			document.ra.radvdMaxInter.focus();
+			return false;
+		}
+
+		if(min<3 || min>(max*3/4)){
+			alert("Min Interval should be between 3 and 3/4*(Max Interval)!");
+			document.ra.radvdMinInter.focus();
+			return false;
+		}
+	
+		if(document.ra.prefixmode.value == "1"){		
+			if (document.ra.radvdPrefix.value=="") {
+				alert("Please input Prefix Address!");
+				document.ra.radvdPrefix.focus();
+				return false;
+			}
+			
+			if (! isIpv6Address(document.ra.radvdPrefix.value)) {
+				alert("Invalid Prefix Address.");
+				document.ra.radvdPrefix.focus();
+				return false;
+			}
+
+			if (!isGlobalIpv6Address(document.ra.radvdPrefix.value))
+			{
+
+				alert("Invalid Prefix Address.");
+				document.ra.radvdPrefix.focus();
+				return false;
+			}	
+
+			var prefixlen= getDigit(document.ra.RAPrefixLen.value, 1);
+			if (prefixlen > 64 || prefixlen < 16) {
+				alert("Wrong Prefix Length!");
+				document.ra.RAPrefixLen.focus();
+				return false;
+			}
+
+			var rat1= getDigit(document.ra.RAt1.value, 1);
+			if (rat1 > 4294967295  || rat1 < 600) {
+				alert("Wrong Preferred Time!");
+				document.ra.RAt1.focus();
+				return false;
+			}	
+
+			var rat2= getDigit(document.ra.RAt2.value, 1);
+			if (rat2 > 4294967295  || rat2 < 600) {
+				alert("Wrong Valid Time!");
+				document.ra.RAt2.focus();
+				return false;
+			}	
+
+			if(rat2 < rat1){
+				alert("Valid Time should be larger than Preferred Time!");
+				document.ra.RAt2.focus();
+				return false;	
+			}
+		}
+	}
+	
+	return true;
+}
+
+function lansaveChangesv6()
+{
+	if(document.lanv6addr.ipaddr.value != ""){
+		if (! isIpv6Address( document.lanv6addr.ipaddr.value)) {
+			alert("Invalid address.");
+			document.lanv6addr.ipaddr.focus();
+			return false;
+		}
+
+		if (isLinkLocalIpv6Address(document.lanv6addr.ipaddr.value))
+		{
+			alert("Please input global address!");
+			document.lanv6addr.ipaddr.focus();
+			return false;
+		}
+		if(document.lanv6addr.prefixlen.value == ""){
+			alert("Prefixlen can't be empty!");
+			document.lanv6addr.prefixlen.focus();
+			return false;
+		}
+
+		var rat1= getDigit(document.lanv6addr.prefixlen.value, 1);
+		if (rat1 >= 128  || rat1 <= 0) {
+			alert("Wrong Prefix Length!");
+			document.lanv6addr.prefixlen.focus();
+			return false;
+		}
+	}
+
+	return true;
+}
+
+
+</SCRIPT>
+<link href="stylemain.css" rel="stylesheet" type="text/css">
+</head>
+
+<body>
+<blockquote>
+
+<script language="JavaScript">
+	TabHeader="Setup";
+	SideItem="Local Network";
+//	HelpItem="deviceinfo";
+</script>
+<script type='text/javascript'>
+	mainTableStart();
+	logo();
+	TopNav();
+	ThirdRowStart();
+	Write_Item_Images();
+	mainBodyStart();
+</script>
+
+<table id="box_header" border=0 cellSpacing=0>
+	<tr>
+		<td class="topheader">LAN IPv6 Setting</td>
+	</tr>
+	<tr>
+		<td class="content">
+			<p>This page is used to configurate ipv6 lan setting. User can set lan RA server work mode and lan DHCPv6 server work mode.
+</p>
+		</td>
+	</tr>
+</table>
+<br>
+<form action="form2Lanv6.cgi" method=POST name="lanv6addr">
+<table id="body_header" border="0" cellspacing="0">
+	<tr>
+		<td class="topheader">Lan Global Address Setting</td>
+	</tr>
+	<tr>
+		<td class="content" align="left">
+			<table class="formarea" border="0" cellpadding="0" cellspacing="0" width="450">
+				<tr>
+					<td class="form_label_left">Global Address:</td>
+					<td class="form_label_right" width="300"><INPUT TYPE="TEXT" NAME="ipaddr" SIZE="32" MAXLENGTH="64" 
+<VWS_FUNCTION (void*)lanGlobalAddr();>
+> / <input type="text" size="5" name="prefixlen" 
+<VWS_FUNCTION (void*)lanGlobalprefix();>
+></td>
+				<tr>
+			</table>
+		</td>
+	</tr>
+</table>
+</br>
+
+<input type="submit" value="Apply Changes" onClick="return lansaveChangesv6()">
+<input type="hidden" value=<VWS_FUNCTION (void*)SendKeyCSRF();> name="submit.htm?lan_ipv6.htm">
+</form>
+
+
+
+
+
+
+
+
+
+
+
+
+<form action="form2RAsetupv6.cgi" method=POST name="ra">
+<table id="body_header" border=0 cellSpacing=0>
+	<tr>
+		<td class="topheader">RA Setting</td>
+	</tr>
+	<tr>
+		<td class="content" align="left">
+			<table class="formarea" border="0" cellpadding="0" cellspacing="0" width="450">
+				<tr>
+					<td class="form_label_left">Enable:</td>
+					<td class="form_label_right"><input type="checkbox" name="raEnable" onClick="RATypeClick()"  
+<VWS_FUNCTION (void*)httpIsRAenable();>
+					></td>
+				</tr>
+			</table>
+
+			<table id='raParameter' style="display:none" class="formarea" border="0" cellpadding="0" cellspacing="0" width="450">
+				<tr>
+					<td class="form_label_left">M Flag:</td>
+					<td class="form_label_right"><input type="checkbox" name="MEnable" 
+<VWS_FUNCTION (void*)httpIsMenable();>
+></td>
+				</tr>	
+				<tr>
+					<td class="form_label_left">O Flag:</td>
+					<td class="form_label_right"><input type="checkbox" name="OEnable"
+<VWS_FUNCTION (void*)httpIsOenable();>
+></td>
+				</tr>
+				<tr>
+					<td class="form_label_left">Max Interval:</td>
+					<td class="form_label_right"><input type="text" name="radvdMaxInter" maxlength="39" value=
+<VWS_SCREEN (char*) xscrnRALanMaxInter[];>
+> Secs
+					</td>
+				</tr>
+				<tr>
+					<td class="form_label_left">Min Interval:</td>
+					<td class="form_label_right"><input type="text" name="radvdMinInter" maxlength="39" value=
+<VWS_SCREEN (char*) xscrnRALanMinInter[];>
+> Secs
+		                </td>
+				</tr>
+			</table>
+
+	        <table id='raMode' style="display:none" class="formarea" border="0" cellpadding="0" cellspacing="0" width="450">
+	            <tr>
+	                <td class="form_label_left"><font size=2>Prefix Mode:</td>
+	                <td class="form_label_right"><font size=2><select size="1" name="prefixmode" id="prefixmode" onChange="ramodechange(this)">
+<VWS_SCREEN (char*) xscrnRaMode[];>
+	                </select>
+	            </tr>				
+	        </table>
+
+	        <table id='raSetup' style="display:none" class="formarea" border="0" cellpadding="0" cellspacing="0" width="450">
+	            <tr id='NamePrefix'>
+	                <td class="form_label_left">Prefix Address:</td>
+	                <td class="form_label_right">
+	                <input type="text" name="radvdPrefix" maxlength="39" value=
+<VWS_SCREEN (char*) xscrnRALanPrefix[];>
+></td>
+	            </tr>
+	            <tr id='NamePrefixLen'>
+	                <td class="form_label_left">Prefix Length:</td>
+	                <td class="form_label_right">
+	                <input type="text" name="RAPrefixLen" maxlength="2" value=
+<VWS_SCREEN (char*) xscrnRALanPrefixLen[];>
+>[16 - 64]</td>
+	            </tr>		
+	            <tr id='NameRAt1'>
+	                <td class="form_label_left">Preferred Time:</td>
+	                <td class="form_label_right">
+	                <input type="text" name="RAt1" maxlength="10" value=
+<VWS_SCREEN (char*) xscrnRALanPtime[];>
+>[600 - 4294967295 S]</td>
+	            </tr>
+	            <tr id='NameRAt2'>
+	                <td class="form_label_left">Valid Time:</td>
+	                <td class="form_label_right">
+	                <input type="text" name="RAt2" maxlength="10" value=
+<VWS_SCREEN (char*) xscrnRALanVtime[];>
+>[600 - 4294967295 S]</td>
+	            </tr>						
+	        </table>
+
+		</td>
+	</tr>
+</table>
+<br>
+<input type="submit" value="Apply Changes" onClick="return rasaveChangesv6()">
+<input type="hidden" value=<VWS_FUNCTION (void*)SendKeyCSRF();> name="submit.htm?lan_ipv6.htm">
+</form>
+
+
+
+
+
+
+<form action="form2Dhcp6d.cgi" method=POST name="dhcp6d">
+<table id="body_header" border=0 cellSpacing=0>
+	<tr>
+		<td class="topheader">DHCPv6 Setting</td>
+	</tr>
+	<tr>
+		<td class="content" align="left">
+			<table class="formarea" border="0" cellpadding="0" cellspacing="0" width="450">
+				<tr>
+					<td class="form_label_left">DHCPv6 Mode:</td>
+					<td class="form_label_right"><select size="1" name="dhcp6mode" id="dhcp6mode" onChange="dhcp6modechang()">
+						<VWS_SCREEN (char*) xscrnDhcp6dMode[];>
+						</select></td>
+				</tr>
+			</table>
+            
+            <table id="dhcp6server_block"  style="display:block" class="formarea" border="0" cellpadding="0" cellspacing="0" width="450">
+ 				<tr>
+					<td class="form_label_left">Address Mode:</td>
+					<td class="form_label_right"><select size="1" name="manualmode" id="manualmode" onChange="dhcp6manualmodechang()">
+                		<VWS_SCREEN (char*) xscrnDhcp6dManualMode[];>
+                		</select>
+					</td>
+				</tr>
+				<tr>
+					<td class="form_label_left">IPv6 Address Pool:</td>
+ 					<td class="form_label_right"><b><input type="text" name="dhcp6dPoolS"  id="dhcp6dPoolS" value=
+<VWS_SCREEN (char*) xscrnDhcp6dPoolS[];>
+>					
+					<div id="dhcp6manual_block"  style="display:inline;">
+						<font face="Arial" size="5">- </font>
+						<input type="text" name="dhcp6dPoolE"  id="dhcp6dPoolE" value=
+<VWS_SCREEN (char*) xscrnDhcp6dPoolE[];>
+>&nbsp;
+					</div>
+					</td>
+				</tr>
+				<tr>
+					<td class="form_label_left">Prefix Length:</td>
+ 					<td class="form_label_right"><input type="text" name="prefixlength" id="prefixlength" size=10 maxlength=3 value=
+<VWS_SCREEN (char*) xscrnDhcp6dPrefixLength[];>
+></td>
+				</tr>
+				<tr>
+					<td class="form_label_left">Preferred Time:</td>
+      				<td class="form_label_right"><input type="text" name="pltime" id="pltime" size=10 maxlength=9 value=
+<VWS_SCREEN (char*) xscrnDhcp6dPltime[];>
+> Secs</td>
+				</tr>
+				<tr>
+					<td class="form_label_left">Valid Time:</td>
+					<td class="form_label_right"><input type="text" name="vltime" id="vltime"  size=10 maxlength=9 value=
+<VWS_SCREEN (char*) xscrnDhcp6dVltime[];>
+> Secs</td>
+				</tr>
+
+				<tr>
+					<td class="form_label_left">DNS Servers:</td>
+					<td class="form_label_right">
+						<input type="text" name="dns1" id="dns1" size=22 maxlength=64 value=
+<VWS_SCREEN (char*) xscrnDhcp6ddns1[];>
+>
+					</td>
+				</tr>
+
+
+				<tr>
+					<td class="form_label_left"></td>
+					<td class="form_label_right">
+						<input type="text" name="dns2" id="dns2" size=22 maxlength=64 value=
+<VWS_SCREEN (char*) xscrnDhcp6ddns2[];>
+>
+					</td>
+				</tr>
+
+				<tr>
+					<td class="form_label_left"></td>
+					<td class="form_label_right">
+						<input type="text" name="dns3" id="dns3" size=22 maxlength=64 value=
+<VWS_SCREEN (char*) xscrnDhcp6ddns3[];>
+>
+					</td>
+				</tr>
+
+ 			</table>
+		</td>
+	</tr>
+</table>
+
+<br>
+<INPUT TYPE="hidden" NAME="submit.htm?lan_ipv6.htm" VALUE=<VWS_FUNCTION (void*)SendKeyCSRF();>>
+<input type="submit" value="Apply Changes" name="save" onClick="return dhcpv6saveChanges()">&nbsp;&nbsp;     
+</form>
+
+<script type='text/javascript'>
+	mainBodyEnd();
+	ThirdRowEnd();
+	Footer()
+	mainTableEnd()
+</script>
+
+
+</blockquote>
+</body>
+<script>
+	dhcp6modechang();
+	RATypeClick();
+	if(document.ra.RAPrefixLen.value == '0')
+		document.ra.RAPrefixLen.value='';		
+	if(document.ra.RAt1.value == '0')
+		document.ra.RAt1.value='';
+	if(document.ra.RAt2.value == '0')
+		document.ra.RAt2.value='';		
+</script>
+</html>
+
+

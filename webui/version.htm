@@ -1,0 +1,29 @@
+<VWS_FUNCTION (void*)SendWebMetaStr();>
+<VWS_FUNCTION (void*)SendWebCssStr();>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Version Info</title>
+</head>
+<body>
+<blockquote>
+<script>TabHeader="Status";SideItem="Version Info";HelpItem="";</script>
+<script>mainTableStart();logo();TopNav();ThirdRowStart();Write_Item_Images();mainBodyStart();</script>
+<table id="body_header" border="0" cellspacing="0">
+<tr><td class="topheader">Firmware &amp; Hardware Info</td></tr>
+<tr><td class="content"><table class="formlisting">
+<tr><td class="form_label_left">External Version</td><td class="mono"><VWS_FUNCTION (void*)getExternalVersionString();></td></tr>
+<tr><td class="form_label_left">Internal Version</td><td class="mono"><VWS_FUNCTION (void*)getInternalVersionString();></td></tr>
+<tr><td class="form_label_left">Kernel Version</td><td class="mono"><VWS_FUNCTION (void*)getHideVersionKernelString();></td></tr>
+<tr><td class="form_label_left">Build Date</td><td class="mono"><VWS_FUNCTION (void*)getHideVersionDateString();></td></tr>
+<tr><td class="form_label_left">Header Checksum</td><td class="mono"><VWS_FUNCTION (void*)getHideVersionChecksumString();></td></tr>
+<tr><td class="form_label_left">LAN MAC</td><td class="mono"><VWS_FUNCTION (void*)getHideVersionLanMacString();></td></tr>
+<tr><td class="form_label_left">WAN MAC</td><td class="mono"><VWS_FUNCTION (void*)getHideVersionWanMacString();></td></tr>
+<tr><td class="form_label_left">WLAN MAC</td><td class="mono"><VWS_FUNCTION (void*)getHideVersionWlanMacString();></td></tr>
+<tr><td class="form_label_left">WLAN SSID</td><td><VWS_SCREEN (char*)xscrnShowWlanSSID[];></td></tr>
+<tr><td class="form_label_left">WLAN Domain</td><td class="mono"><VWS_SCREEN (char*)xscrnShowWlanDomain[];></td></tr>
+</table></td></tr>
+</table>
+<div style="text-align:right"><input type="button" value="Back to Status" onclick="window.location.href='status.htm'"></div>
+<script>mainBodyEnd();ThirdRowEnd();Footer();mainTableEnd();</script>
+</blockquote>
+</body>
+</html>

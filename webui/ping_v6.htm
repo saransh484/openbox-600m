@@ -1,0 +1,105 @@
+<VWS_FUNCTION (void*)SendWebMetaStr();>
+<VWS_FUNCTION (void*)SendWebCssStr();>
+<title>Ping6</title>
+
+<SCRIPT>
+//IPv6
+function ping6Click()
+{
+	if (document.ping6.ip6addr.value=="") {
+		alert("Please input target address!");
+		document.ping6.ip6addr.focus();
+		return false;
+	}
+
+	if (isLinkLocalIpv6Address(document.ping6.ip6addr.value))
+	{
+		if(document.getElementsByName("interface")[0].value==""){
+
+			alert("Please select one interface!");
+			document.ping6.interface.focus();
+			return false;
+		
+		}
+	}
+	
+	return true;
+}
+</SCRIPT>
+     
+<link href="stylemain.css" rel="stylesheet" type="text/css">
+</head>
+
+
+
+
+<body>
+<blockquote>
+<script type='text/javascript'>
+	TabHeader="Maintenance";
+	SideItem="Diagnostics";
+//	HelpItem="Device Info";
+</script>
+<script type='text/javascript'>
+	mainTableStart();
+	logo();
+	TopNav();
+	ThirdRowStart();
+	Write_Item_Images();
+	mainBodyStart();
+</script>
+
+<table id="box_header" border=0 cellSpacing=0>
+	<tr>
+		<td class="topheader">Ping6 Diagnostic</td>
+	</tr>
+	<tr>
+		<td class="content">
+			<p>Ping6 Diagnostic</p>
+		</td>
+	</tr>
+</table>
+
+<form action="form2pingv6.cgi" method=POST name="ping6" >
+<table id="body_header" border="0" cellSpacing="0">
+	<tr>
+		<td class="content" align="left">
+			
+			<table class="formarea" border="0" cellpadding="0" cellspacing="0" width="500">
+				<tr>
+					<td class="form_label_left">Target Address:</td>
+					<td class="form_label_right">
+						<input type="text" name="ip6addr" size="32" maxlength="64">
+					</td>
+				</tr>
+
+				<tr>
+					<td class="form_label_left">Interface:</td>
+					<td class="form_label_right">
+						<select name="interface">
+							<OPTION VALUE="" SELECTED> </OPTION>
+							<VWS_SCREEN (char*) GeneralAlliflist[];>
+						</select>
+					</td>
+				</tr>
+			</table>
+		</td>
+	</tr>
+</table>
+<br>
+<input type="submit" value=" PING " onClick="return ping6Click()">
+<INPUT TYPE="hidden" NAME="submit.htm?pingrlt_v6.htm" VALUE=<VWS_FUNCTION (void*)SendKeyCSRF();>>
+</form>
+
+<script type='text/javascript'>
+	mainBodyEnd();
+	ThirdRowEnd();
+	Footer()
+	mainTableEnd()
+</script>
+
+</blockquote>
+</body>
+</html>
+
+

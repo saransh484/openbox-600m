@@ -1,0 +1,310 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta HTTP-EQUIV="Pragma" CONTENT="no-cache">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<script type="text/javascript" src="util.js"></script>
+<script type="text/javascript" src="share.js"></script>
+<link rel="stylesheet" type="text/css" href="stylemain.css">
+<title>
+ Wireless Router
+</title>
+
+<script>
+<VWS_FUNCTION (void*)WebShowModemName();>
+<VWS_FUNCTION (void*)WebShowHardwareVer();>
+<VWS_FUNCTION (void*)WebShowFirmwareVer();>
+function includeSpace(str)
+{
+  for (var i=0; i<str.length; i++) {
+   if ( str.charAt(i) == ' ' ) {
+   return true;
+ }
+  }
+  return false;
+}
+function includeSpecialKey(str)
+{
+  for (var i=0; i<str.length; i++) {
+   if (( str.charAt(i)== ' ' ) || ( str.charAt(i)== '%' )
+ || ( str.charAt(i)== '\\' ) || ( str.charAt(i)== '\'' )
+   || ( str.charAt(i)== '?' )
+        ||( str.charAt(i)== '&' ) ||( str.charAt(i)== '"' )) {
+   return true;
+ }
+  }
+  return false;
+}
+function includeChinese(str)
+{
+ for (var i=0; i<str.length; i++) {
+  if (str.charCodeAt(i) > 128) {
+   return true;
+  }
+ }
+ return false;
+}
+function saveChanges()
+{
+ if(document.form2WizardStep3Pppoe.pppoe_usrname.value.length == 0)
+ {
+  alert('Username cannot be empty. Please try it again.');
+  document.form2WizardStep3Pppoe.pppoe_usrname.focus();
+  return false;
+ }
+ else
+ {
+  if(!checkSpecialChar(document.form2WizardStep3Pppoe.pppoe_usrname.value, 1))
+  {
+   alert('Illegal characters in the pppoe username!');
+   document.form2WizardStep3Pppoe.pppoe_usrname.focus();
+   return false;
+  }
+ }
+ if(document.form2WizardStep3Pppoe.pppoe_psword.value.length == 0)
+ {
+  alert('Password cannot be empty. Please try it again.');
+  document.form2WizardStep3Pppoe.pppoe_psword.focus();
+  return false;
+ }
+ else
+ {
+  if(!checkSpecialChar(document.form2WizardStep3Pppoe.pppoe_psword.value, 1))
+  {
+   alert('Illegal characters in the pppoe password!');
+   document.form2WizardStep3Pppoe.pppoe_psword.focus();
+   return false;
+  }
+ }
+ if (document.form2WizardStep3Pppoe.pppoe_psword.value != document.form2WizardStep3Pppoe.confirm.value)
+ {
+  alert('Password is not matched. Please type the same password between \'Password\' and \'Confirm Password\' box.');
+  document.form2WizardStep3Pppoe.pppoe_psword.focus();
+  return false;
+ }
+ return true;
+}
+<VWS_FUNCTION (void*)WebShowStatusCheckPppoeUser();>
+var wtime;
+function timerStart()
+{
+ if (wtime >= 0)
+ {
+  document.form2WizardStep3Pppoe.checkpppoeuser.value = 'Detecting, '+wtime+'s';
+  document.form2WizardStep3Pppoe.checkpppoeuser.disabled = true;
+  document.form2WizardStep3Pppoe.wizardstep3pppoe_back.disabled = true;
+  document.form2WizardStep3Pppoe.wizardstep3pppoe_next.disabled = true;
+  wtime--;
+  setTimeout("timerStart()",1000);
+ }
+ else
+ {
+  document.form2WizardStep3Pppoe.checkpppoeuser.disabled = false;
+  document.form2WizardStep3Pppoe.wizardstep3pppoe_back.disabled = false;
+  document.form2WizardStep3Pppoe.wizardstep3pppoe_next.disabled = false;
+  document.form2WizardStep3Pppoe.checkpppoeuser.value = "Account detection";
+  document.form2WizardStep3Pppoe.statuscheckpppoeuser.value = "2";
+  document.form2WizardStep3Pppoe.submit();
+ }
+}
+function onClickCheckPppoeUser()
+{
+ if(true == saveChanges())
+ {
+  document.form2WizardStep3Pppoe.statuscheckpppoeuser.value = "1";
+  document.form2WizardStep3Pppoe.submit();
+  return true;
+ }
+ else
+ {
+  return false;
+ }
+}
+function postload()
+{
+ if('1' == document.form2WizardStep3Pppoe.statuscheckpppoeuser.value)
+ {
+  wtime = 10;
+  timerStart();
+ }
+ else if('11' == document.form2WizardStep3Pppoe.statuscheckpppoeuser.value)
+ {
+  document.getElementById("id_noconnected").style.display = 'block';
+ }
+ else if('12' == document.form2WizardStep3Pppoe.statuscheckpppoeuser.value)
+ {
+  document.getElementById("id_noack").style.display = 'block';
+ }
+ else if('13' == document.form2WizardStep3Pppoe.statuscheckpppoeuser.value)
+ {
+  document.getElementById("id_notpass").style.display = 'block';
+ }
+ else if('14' == document.form2WizardStep3Pppoe.statuscheckpppoeuser.value)
+ {
+  document.getElementById("id_pass").style.display = 'block';
+ }
+ else
+ {
+  document.form2WizardStep3Pppoe.statuscheckpppoeuser.value = "0";
+ }
+}
+</script>
+</head>
+<body>
+<div class="login">
+<table class="productInfo" border="0" cellpadding="0" cellspacing="0" width="100%">
+ <tr>
+  <td align="left" height="30" bgcolor="#404343" colspan="1">&nbsp;&nbsp;&nbsp;&nbsp;Product Page:
+<script>
+  document.write(ModemVer);
+</script>
+  </td>
+  <td align="right" height="30" bgcolor="#404343" colspan="2">Hardware version:
+<script>
+  document.write(HardwareVer);
+</script>
+&nbsp;&nbsp;&nbsp;&nbsp;Firmware Version:
+<script>
+  document.write(FirmwareVer);
+</script>
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  </td>
+ </tr>
+</table>
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+ <tr background="head_02.gif">
+  <td align="left"><a href="http://www.dlink.com.tw/" target="_blank"><img src="head_01.gif" border="0"></a></td>
+  <td background="head_02.gif" width="600"></td>
+  <td align="right"><img src="head_03.gif"></td>
+ </tr>
+</table>
+<br>
+<br>
+<br>
+<form action="form2WizardStep3Pppoe.cgi" method=POST name="form2WizardStep3Pppoe">
+<table width="502" cellspacing="0" cellpadding="0" border="0" align="center" class="setting_table">
+ <tbody>
+  <tr>
+   <td width="500" valign="middle" align="left" class="wizard_title">
+    &nbsp&nbspEasy Setup - PPPoE
+   </td>
+  </tr>
+  <tr>
+   <td colspan="2">
+    <table width="502" cellspacing="0" cellpadding="0" border="0">
+     <tbody>
+      <tr>
+       <td width="500">
+        <br>
+        <table width="400" align="center" cellspacing="0" cellpadding="0" border="0"
+        class="space">
+         <tbody>
+          <tr>
+           <td>
+            Enter the account username and password provided by your ISP.
+           </td>
+          </tr>
+         </tbody>
+        </table>
+        <table width="400" align="center" border="0" class="space">
+         <tbody>
+          <tr>
+           <td width="86">
+            User Name:
+           </td>
+           <td width="304">
+            <input type="text" maxlength="256" size="25" id="acc" class="text" name="pppoe_usrname" value=
+<VWS_SCREEN (char*) xscrnWanpppoe_username[];>
+>
+           </td>
+          </tr>
+          <tr>
+           <td>
+            Password:
+           </td>
+           <td>
+            <input type="password" maxlength="256" size="25" id="psw" class="text" name="pppoe_psword" value=
+<VWS_SCREEN (char*) xscrnWanpppoe_password[];>
+>
+           </td>
+          </tr>
+          <tr>
+           <td>
+            Confirm Password:
+           </td>
+           <td>
+            <input type="password" maxlength="256" size="25" id="confirm" class="text" name="confirm" value=
+<VWS_SCREEN (char*) xscrnWanpppoe_password[];>
+>
+           </td>
+          </tr>
+          <tr><td><br></td></tr>
+          <tr style="display:none">
+           <td>
+            <script>
+            document.writeln('<input type=\"text\" name=\"statuscheckpppoeuser\" maxlength=\"64\" size=\"25\" value=\"'+statuscheckpppoeuser+'\">');
+            </script>
+           </td>
+          </tr>
+          <tr>
+           <td>
+            <input type="submit" name="checkpppoeuser" value="Account Validate" onClick="return onClickCheckPppoeUser()">
+           </td>
+           <td id="id_noconnected" style="display:none">
+            <p style="color:red">
+            The WAN port is not properly connected, please confirm the WAN port cable has been plugged in and the WAN port light is on.
+            </p>
+           </td>
+           <td id="id_noack" style="display:none">
+            <p style="color:red">
+            The PPPOE server did not respond, please confirm whether the WAN port was connected to your ISP's network.
+            </p>
+           </td>
+           <td id="id_notpass" style="display:none">
+            <p style="color:red">
+            Wrong account or password, please enter the correct Internet account and password, such as forgetting to ask your network service provider.
+            </p>
+           </td>
+           <td id="id_pass" style="display:none">
+            <p style="color:red">
+            Valid username and password.
+            </p>
+           </td>
+          </tr>
+         </tbody>
+        </table>
+        <br>
+       </td>
+      </tr>
+      <tr>
+       <td height="30" align="right" class="wizard_tail">
+        <input type="submit" name="wizardstep3pppoe_back" value="Back">
+        &nbsp;
+        <input type="submit" name="wizardstep3pppoe_next" value="Next" onClick="return saveChanges()">
+        &nbsp;
+       </td>
+      </tr>
+     </tbody>
+    </table>
+   </td>
+  </tr>
+ </tbody>
+</table>
+<input type="hidden" name="submit.htm?wizard_step3_pppoe.htm" value=<VWS_FUNCTION (void*)SendKeyCSRF();>>
+</form>
+<br>
+<br>
+<br>
+<div class="loginBottom">
+</div>
+<div class="copywright">
+<VWS_FUNCTION (void*)WebShowCopyright();>
+</div>
+</div>
+<script>
+postload();
+</script>
+</body>
+</html>
+
+

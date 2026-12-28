@@ -1,0 +1,225 @@
+<VWS_FUNCTION (void*)SendWebMetaStr();>
+<VWS_FUNCTION (void*)SendWebCssStr();>
+<title>Dynamic DNS</title>
+
+<SCRIPT>
+function checkTextStr(str)
+{
+ for (var i=0; i<str.length; i++)
+ {
+  if ( str.charAt(i) == '%' || str.charAt(i) =='&' ||str.charAt(i) =='\\' || str.charAt(i) =='?' || str.charAt(i)=='"')
+   return false;
+ }
+ return true;
+}
+function addClick()
+{
+ if (document.ddns.hostname.value=="") {
+  alert("Please enter hostname for this account!");
+  document.ddns.hostname.focus();
+  return false;
+ }
+ if(!checkSpecialChar(document.ddns.hostname.value, 1))
+ {
+  alert("Invalid value in hostname!");
+  document.ddns.hostname.focus();
+  return false;
+ }
+
+ if((document.ddns.ddnsProv.value=="0") || (document.ddns.ddnsProv.value=="1") || (document.ddns.ddnsProv.value=="2") || (document.ddns.ddnsProv.value=="3"))
+ {
+  if (document.ddns.username.value=="")
+  {
+   alert("Please enter username for this account!");
+   document.ddns.username.focus();
+   return false;
+  }
+  if(!checkSpecialChar(document.ddns.username.value, 1))
+  {
+   alert("Invalid value in username!");
+   document.ddns.username.focus();
+   return false;
+  }
+  if (document.ddns.password.value=="") {
+   alert("Please enter password for this account!");
+   document.ddns.password.focus();
+   return false;
+  }
+  if(!checkSpecialChar(document.ddns.password.value, 1))
+  {
+   alert("Invalid value in password!");
+   document.ddns.password.focus();
+   return false;
+  }
+ }
+
+ return true;
+}
+
+
+function updateState()
+{
+
+}
+
+function postDdns(state, provider,hostname,username,password,ifname)
+{
+ isChecked = parseInt(state);
+ if(isChecked)
+  document.ddns.enable.checked=true;
+ else
+  document.ddns.enable.checked=false;
+
+ if(provider == 'dyndns')
+  document.ddns.ddnsProv.value = 0;
+ else if(provider == 'tzo')
+  document.ddns.ddnsProv.value = 1;
+ else if(provider == 'phddns')
+  document.ddns.ddnsProv.value = 2;
+ else if (provider == 'dlinkddns(Free)')
+  document.ddns.ddnsProv.value = 3;
+ else
+  document.ddns.ddnsProv.value = 0;
+
+ document.ddns.hostname.value = hostname;
+ document.ddns.username.value = username;
+ document.ddns.password.value = password;
+}
+
+
+</SCRIPT>
+<link href="stylemain.css" rel="stylesheet" type="text/css">
+</head>
+
+<body>
+<blockquote>
+
+<script language="JavaScript">
+ TabHeader="Advanced";
+ SideItem="Dynamic DNS";
+ HelpItem="Ddns";
+</script>
+<script type='text/javascript'>
+ mainTableStart();
+ logo();
+ TopNav();
+ ThirdRowStart();
+ Write_Item_Images();
+ mainBodyStart();
+</script>
+
+<table id="box_header" border=0 cellSpacing=0>
+ <tr>
+  <td class="topheader">Dynamic DNS Configuration</td>
+ </tr>
+ <tr>
+  <td class="content">
+   <p>Configure Dynamic DNS (plain HTTP DynDNS v2, TZO, or Oray). Note: IPv4 DDNS is not reachable behind CGNAT.</p>
+  </td>
+ </tr>
+</table>
+
+<form action="form2Ddns.cgi"method=POST name="ddns">
+<table id="body_header" border="0" cellSpacing="0">
+ <tr>
+  <td class="topheader">DDNS Configuration</td>
+ </tr>
+ <tr>
+  <td class="content" align="left">
+   <table class="formarea" border="0" cellpadding="0" cellspacing="0" width="500">
+
+    <tr>
+     <td class="form_label_left">Enable:</td>
+     <td class="form_label_right"><input type="checkbox" name="enable"></td>
+    </tr>
+    <tr>
+     <td class="form_label_left">DDNS provider:</td>
+     <td class="form_label_right">
+
+
+
+
+
+
+
+      <select size="1" name="ddnsProv" onChange='updateState()'>
+       <option value="0">DynDNS.org</option>
+       <option value="1">TZO</option>
+       <option selected value="3">Legacy Free DDNS</option>
+       <VWS_SCREEN (char*) PhDNSOption[];>
+      </select>
+
+                    </td>
+    </tr>
+
+    <tr>
+     <td class="form_label_left">Hostname:</td>
+     <td class="form_label_right"><input type="text" name="hostname" size="35" maxlength="63"></td>
+    </tr>
+
+   </table>
+
+   <table class="formarea" border="0" cellpadding="0" cellspacing="0" width="500">
+    <tr><td colspan="2"><hr size=1 noshade align=top></td></tr>
+    <tr><td colspan="2" class="form_label_left" style="text-align:left">Account Settings:</td></tr>
+    <tr>
+     <td class="form_label_left">Username:</td>
+     <td class="form_label_right"><input type="text" name="username" size="35" maxlength="63"></td>
+    </tr>
+
+    <tr>
+     <td class="form_label_left">Password:</td>
+     <td class="form_label_right"><input type="password" name="password" size="35" maxlength="63"></td>
+    </tr>
+   </table>
+
+  </td>
+ </tr>
+</table>
+<br>
+<p align=center>
+<input type="submit" value="Add" name="addacc" onClick="return addClick()">&nbsp;&nbsp;
+<input type="submit" value="Remove" name="delacc">&nbsp;&nbsp;
+</p>
+
+<table id="body_header" border="0" cellspacing="0">
+ <tr>
+     <td class="topheader">Dynamic DDNS Table</td>
+    </tr>
+    <tr>
+     <td class="content" align="left">
+         <table class="formlisting" border="0" cellpadding="0" cellspacing="0" width="500">
+             <tr class="form_label_row">
+                 <td class="form_label_col">Select</td>
+                    <td class="form_label_col">State</td>
+                    <td class="form_label_col">Service</td>
+                    <td class="form_label_col">Hostname</td>
+                    <td class="form_label_col">Username</td>
+
+
+
+
+
+                </tr>
+    <VWS_FUNCTION (void*)showDdnsTable();>
+            </table>
+        </td>
+    </tr>
+</table>
+<input type="hidden" NAME="submit.htm?ddns.htm" value=<VWS_FUNCTION (void*)SendKeyCSRF();>>
+<script> updateState(); </script>
+</form>
+
+<script type='text/javascript'>
+ mainBodyEnd();
+ ThirdRowEnd();
+ Footer()
+ mainTableEnd()
+</script>
+
+</blockquote>
+</body>
+
+</html>
+
+

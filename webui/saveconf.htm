@@ -1,0 +1,107 @@
+<VWS_FUNCTION (void*)SendWebMetaStr();>
+<VWS_FUNCTION (void*)SendWebCssStr();>
+<title>Save/Reload Setting</title>
+<script>
+var uploadClick=0;
+function resetClick()
+{
+   if ( !confirm('Do you really want to reset the current settings to default?') ) {
+	return false;
+  }
+  else
+	return true;
+}
+function sendClicked()
+{
+	if (!confirm('Do you really want to upgrade the settings?'))
+		return false;
+	else
+	{
+		if(uploadClick==0)
+		{
+			uploadClick=1;
+		}
+		else
+		{
+			alert("The request is in process, please wait a few seconds!");
+			return false;
+		}
+		return true;
+	}
+}
+
+</script>
+
+<link href="stylemain.css" rel="stylesheet" type="text/css">
+</head>
+<body>
+<blockquote>
+
+<script language="JavaScript">
+	TabHeader="Maintenance";
+	SideItem="Backup/Restore";
+	HelpItem="backuprestore";
+</script>
+<script type='text/javascript'>
+	mainTableStart();
+	logo();
+	TopNav();
+	ThirdRowStart();
+	Write_Item_Images();
+	mainBodyStart();
+</script>	
+
+<table id=box_header border=0 cellSpacing=0>
+	<tr>
+		<td class=topheader>Backup/Restore Settings</td>
+	</tr>
+	<tr>
+		<td class=content>
+			<p>This page allows you backup and restore Settings.
+            </p>
+		</td>
+	</tr>
+</table>
+<br>
+
+<form action="form2saveConf.cgi" method=POST name="saveConfig">
+<table id=body_header border=0 cellSpacing=0>
+	<tr>
+		<td class=topheader>Save Settings to File</td>
+	</tr>
+	<tr>
+		<td class="content" align="center">
+			<input type="submit" value="Save..." name="saveconf">
+			<input type="hidden" name="submit.htm?saveconf.htm" VALUE=<VWS_FUNCTION (void*)SendKeyCSRF();>>
+		</td>
+	</tr>
+</table>  
+</form>
+
+<form action="form2fileConf.htm" method=POST enctype="multipart/form-data" name="upload">
+<table id=body_header border=0 cellSpacing=0>
+    <tr>
+		<td class=topheader>Load Settings from</td>
+	</tr>
+	<tr>
+		<td class="content" align="left">
+			<input type="file" name="download image file" size=30>
+			<input type="submit" value="Upload" name="send" onClick="return sendClicked()">
+			<INPUT TYPE="hidden" NAME="submit" VALUE=<VWS_FUNCTION (void*)SendKeyCSRF();>>
+		</td>
+	</tr>
+</table>  
+</form>
+
+<script type='text/javascript'>
+	mainBodyEnd();
+	ThirdRowEnd();
+	Footer()
+	mainTableEnd()
+</script>
+
+</blockquote>
+</body>
+</html>
+
+

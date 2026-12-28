@@ -1,0 +1,86 @@
+<VWS_FUNCTION (void*)SendWebMetaStr();>
+<VWS_FUNCTION (void*)SendWebCssStr();>
+<title>Autoboot</title>
+<script>
+var wtime=180;
+function stop()
+{
+   clearTimeout(id); 
+}
+function start() 
+{ 
+	if(wtime==180)
+	{
+		wtime = parseInt(document.frm.waitTime.value);
+	}
+   wtime--;
+   if (wtime >= 0)
+   { 
+      frm.time.value = wtime;
+      id=setTimeout("start()",1000);
+   }
+   if (wtime == 0)
+   { 
+      window.open( 
+<VWS_FUNCTION (void*)httpMgmtIPAddrUrl();>
+,target="_parent");
+   }
+}
+</script>
+<link href="stylemain.css" rel="stylesheet" type="text/css">
+</head>
+<body onLoad="start();" onUnload="stop();">
+<blockquote>
+<script language="JavaScript">
+	TabHeader=
+<VWS_SCREEN (char*)xscrnShowTabHeaderInfo[];>
+;
+	SideItem=
+<VWS_SCREEN (char*)xscrnShowSideItemInfo[];>
+;
+	HelpItem=
+<VWS_SCREEN (char*)xscrnShowHelpItemInfo[];>
+;
+</script>
+<script type='text/javascript'>
+	mainTableStart();
+	logo();
+	TopNav();
+	ThirdRowStart();
+	Write_Item_Images();
+	mainBodyStart();
+</script>
+
+<form name=frm>
+	<table id="box_header" border=0 cellSpacing=0>
+		<tr>
+			<td class="topheader">System reboot!</td>
+		</tr>
+		<tr>
+			<td class="content">
+			<p>
+			<VWS_SCREEN (char*) xscrnShowRebootInfo[];>
+			</p>
+			<p>Please wait 
+			<INPUT TYPE=text NAME=time size=2>
+			 seconds</p>
+			<input style="display:none;" type="text" name="waitTime" size="15" maxlength="15" value="
+			<VWS_SCREEN (char*)xscrnRebootWaitTime[];>
+			">
+			</td>
+		</tr>
+	</table>
+</form>
+<script type='text/javascript'>
+	mainBodyEnd();
+	ThirdRowEnd();
+	Footer()
+	mainTableEnd()
+</script>
+
+</blockquote>
+</body>
+
+</html>
+
+

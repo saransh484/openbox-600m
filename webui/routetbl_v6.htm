@@ -1,0 +1,71 @@
+<VWS_FUNCTION (void*)SendWebMetaStr();>
+<VWS_FUNCTION (void*)SendWebCssStr();>
+<title>IP Route Table</title>
+<link href="stylemain.css" rel="stylesheet" type="text/css">
+</head>
+
+<body>
+<blockquote>
+
+<script language="JavaScript">
+	TabHeader="Status";
+	SideItem="IPV6 Routing Table";
+	HelpItem="IPV6RTable";
+</script>
+<script type='text/javascript'>
+	mainTableStart();
+	logo();
+	TopNav();
+	ThirdRowStart();
+	Write_Item_Images();
+	mainBodyStart();
+</script>
+
+<table id="box_header" border=0 cellSpacing=0>
+	<tr>
+		<td class="topheader">IPV6 Route Table</td>
+	</tr>
+	<tr>
+		<td class="content">
+			<p>This table shows a list of destination ipv6 routes commonly accessed by your network.</p>
+		</td>
+	</tr>
+</table>
+
+<table id="body_header" border="0" cellspacing="0">
+	<tr>
+    	<td class="topheader">Current IPV6 Routing Table</td>
+    </tr>
+    <tr>
+    	<td class="content" align="left">
+        	<table class="formlisting" border="0" cellpadding="0" cellspacing="0" width="500">
+            	<tr class="form_label_row">
+                	<td class="form_label_col" width="%20">Destination</td>
+                    <td class="form_label_col" width="%20">NextHop</td>
+                    <td class="form_label_col" width="%5">Metric</td>
+                    <td class="form_label_col" width="%10">Interface</td>
+                </tr>
+				<VWS_FUNCTION (void*)showRoutingv6TblFunc();>
+            </table>
+        </td>
+    </tr>
+</table>
+<br>
+<form>
+<p align=center>
+	<input type="button" value="Refresh" onClick="window.location.href='routetbl_v6.htm'">
+</p>
+</form>
+
+<script type='text/javascript'>
+	mainBodyEnd();
+	ThirdRowEnd();
+	Footer()
+	mainTableEnd()
+</script>
+</blockquote>
+</body>
+
+</html>
+
+

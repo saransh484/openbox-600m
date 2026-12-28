@@ -1,0 +1,180 @@
+<VWS_FUNCTION (void*)SendWebMetaStr();>
+<VWS_FUNCTION (void*)SendWebCssStr();>
+<title>DMZ Host</title>
+<script>
+function IP2Num(ip)
+{
+    var num = 0;
+    ip = ip.split(".");
+    num = Number(ip[0]) * 256 * 256 * 256 + Number(ip[1]) * 256 * 256 + Number(ip[2]) * 256 + Number(ip[3]);
+    num = num >>> 0;
+    return num;
+}
+function saveClick()
+{
+      if (!document.formDMZ.enabled.checked)
+   return true;
+  if (document.formDMZ.ip.value=="") {
+ alert("DMZ Host IP address cannot be empty! It should be filled with 4 digit numbers as xxx.xxx.xxx.xxx.");
+ document.formDMZ.ip.value = document.formDMZ.ip.defaultValue;
+ document.formDMZ.ip.focus();
+ return false;
+  }
+  if ( validateKey( document.formDMZ.ip.value ) == 0 ) {
+ alert("Invalid IP address value. It should be the decimal number (0-9).");
+ document.formDMZ.ip.focus();
+ return false;
+  }
+  var str=document.formDMZ.ip.value;
+  var count=0;
+  for (var i=0; i<str.length; i++)
+ {
+   if (str.charAt(i) == '.')
+  {
+   count++;
+  }
+}
+if(count!=3)
+{
+ alert("Invalid IP address. It should be filled with 4 digit numbers as xxx.xxx.xxx.xxx.");
+ document.formDMZ.ip.focus();
+ return false;
+}
+  if ( !checkDigitRange(document.formDMZ.ip.value,1,1,223) ) {
+       alert('Invalid IP address range in 1st digit. It should be 1-223.');
+ document.formDMZ.ip.focus();
+ return false;
+  }
+  if( IsLoopBackIP(document.formDMZ.ip.value))
+  {
+    alert('Invalid IP address.');
+ document.formDMZ.ip.focus();
+ return false;
+  }
+  if ( !checkDigitRange(document.formDMZ.ip.value,2,0,255) ) {
+       alert('Invalid IP address range in 2nd digit. It should be 1-254.');
+ document.formDMZ.ip.focus();
+ return false;
+  }
+  if ( !checkDigitRange(document.formDMZ.ip.value,3,0,255) ) {
+       alert('Invalid IP address range in 3rd digit. It should be 1-254.');
+ document.formDMZ.ip.focus();
+ return false;
+  }
+  if ( !checkDigitRange(document.formDMZ.ip.value,4,1,254) ) {
+       alert('Invalid IP address range in 4th digit. It should be 1-254.');
+ document.formDMZ.ip.focus();
+ return false;
+  }
+ var ip = IP2Num(document.formDMZ.ip.value);
+ var gw = IP2Num(document.formDMZ.gateway_addr.value);
+ var mask = IP2Num(document.formDMZ.gateway_mask.value);
+ if(ip == gw)
+ {
+       alert('DMA host IP should not be the same as gateway.');
+  document.formDMZ.ip.focus();
+  return false;
+ }
+ if((ip & mask) != (gw & mask))
+ {
+       alert('DMZ host IP must be in the same network with gateway.');
+  document.formDMZ.ip.focus();
+  return false;
+ }
+  return true;
+}
+function updateState()
+{
+  if (document.formDMZ.enabled.checked) {
+  enableTextField(document.formDMZ.ip);
+  }
+  else {
+  disableTextField(document.formDMZ.ip);
+  }
+}
+</script>
+<link href="stylemain.css" rel="stylesheet" type="text/css">
+</head>
+<body>
+<blockquote>
+<script language="JavaScript">
+ TabHeader="Advanced";
+ SideItem="DMZ";
+ HelpItem="Dmz";
+</script>
+<script type='text/javascript'>
+ mainTableStart();
+ logo();
+ TopNav();
+ ThirdRowStart();
+ Write_Item_Images();
+ mainBodyStart();
+</script>
+<table id="box_header" border=0 cellSpacing=0>
+ <tr>
+  <td class="topheader">DMZ</td>
+ </tr>
+ <tr>
+  <td class="content">
+   <p>A Demilitarized Zone is used to provide Internet services without sacrificing unauthorized access to its local private network. Typically, the DMZ host contains devices accessible to Internet traffic, such as Web (HTTP ) servers, FTP servers, SMTP (e-mail) servers and DNS servers.
+</p>
+  </td>
+ </tr>
+</table>
+<form action="form2Dmz.cgi" method=POST name="formDMZ">
+<table id="body_header" border="0" cellSpacing="0">
+ <tr>
+  <td class="topheader">DMZ Configuration</td>
+ </tr>
+ <tr>
+  <td class="content" align="left">
+   <table class="formarea" border="0" cellpadding="0" cellspacing="0" width="500">
+    <tr>
+     <td class="form_label_left">
+      <input type="checkbox" name="enabled" value="1"
+       <VWS_SCREEN (char*) xscrnDmzEnabled[];>
+       onclick="updateState()"></td>
+     <td class="form_label_right">Enable DMZ</td>
+    </tr>
+    <tr>
+     <td class="form_label_left">DMZ Host IP Address:</td>
+     <td class="form_label_right">
+      <input type="text" name="ip" size="15" maxlength="15" value=
+<VWS_SCREEN (char*) xscrnDmzHost[];>
+></td>
+    </tr>
+                <tr>
+     <td>
+      <input style="display:none;" type="text" name="gateway_addr" size="15" maxlength="15" value=
+<VWS_SCREEN (char*)xscrnGwAddr[];>
+>
+      <input style="display:none;" type="text" name="gateway_mask" size="15" maxlength="15" value=
+<VWS_SCREEN (char*)xscrnGwMask[];>
+>
+     </td>
+                </tr>
+   </table>
+  </td>
+ </tr>
+</table>
+<br>
+<p align=center>
+<INPUT TYPE="hidden" NAME="submit.htm?fw-dmz.htm" VALUE=<VWS_FUNCTION (void*)SendKeyCSRF();>>
+<input type="submit" value="Apply Changes" name="save" onClick="return saveClick()">&nbsp;&nbsp;
+<input type="reset" value="Reset" name="reset">
+</p>
+
+<script>
+updateState();
+</script>
+</form>
+<script type='text/javascript'>
+ mainBodyEnd();
+ ThirdRowEnd();
+ Footer()
+ mainTableEnd()
+</script>
+</blockquote>
+</body>
+</html>
+

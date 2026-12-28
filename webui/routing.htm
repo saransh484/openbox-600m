@@ -1,0 +1,311 @@
+<VWS_FUNCTION (void*)SendWebMetaStr();>
+<VWS_FUNCTION (void*)SendWebCssStr();>
+<title>Routing Configuration </title>
+
+<SCRIPT>
+<VWS_FUNCTION (void*)webGetLanIpMask();>
+<VWS_FUNCTION (void*)webGetWanIpMask();>
+function addClick()
+{
+
+	if ( !checkIPNotZeroHeaded(document.route.destNet))
+	{
+		document.route.destNet.focus();
+		return false;
+	}
+
+	if (document.route.destNet.value==lanip)
+	{
+		alert("Destination address can't be the same with router's LAN ip address!");
+		document.route.destNet.focus();
+		return false;
+	}
+
+	if ( document.route.subMask.value == '0.0.0.0')
+	{
+		alert("Subnet Mask can't be all zero!");
+		document.route.subMask.focus();
+		return false;
+	}
+	
+	if ( !checkMask(document.route.subMask))
+	{
+		document.route.subMask.focus();
+		return false;
+	}
+
+// confirm that destination ip is not network
+//	if ( !checkIpNetwork(document.route.destNet,document.route.subMask))
+//	{
+//		return false;
+//	}
+	
+	if ( !checkIPNotZeroHeaded(document.route.nextHop))
+	{
+		document.route.nextHop.focus();
+		return false;
+	}
+
+	if(wanip == '0.0.0.0')
+	{
+		if (!Lan1EqLan2(document.route.nextHop.value, lanmask, lanip, lanmask))
+		{
+			alert("Next Hop IP should be on the same network with router's LAN IP !");
+			document.route.nextHop.focus();
+			return false;
+		}
+	}
+	else
+	{
+		if (!Lan1EqLan2(document.route.nextHop.value, lanmask, lanip, lanmask))
+		{
+			if (!Lan1EqLan2(document.route.nextHop.value, wanmask, wanip, wanmask))
+			{
+				alert("Next Hop IP should be on the same network with router's LAN or WAN IP !");
+				document.route.nextHop.focus();
+				return false;
+			}
+		}
+	}
+	
+	// check metric value
+	var ch = document.route.metric.value.charAt(0);
+	if(ch == '0')
+	{
+		alert("Invalid metric value. It's 1st character should not be 0.");
+		document.route.metric.focus();
+		return false;
+	}
+	if (!(ch >= '1' && ch <= '9') || !checkDigitRange(document.route.metric.value, 1, 2, 15))
+	{
+		alert('Invalid metric value. It should be 2-15.');
+		document.route.metric.focus();
+		return false;
+	}
+	return true;
+
+}
+
+function routeClick(url)
+{
+	var wide=600;
+	var high=400;
+	if (document.all)
+		var xMax = screen.width, yMax = screen.height;
+	else if (document.layers)
+		var xMax = window.outerWidth, yMax = window.outerHeight;
+	else
+	   var xMax = 640, yMax=480;
+	var xOffset = (xMax - wide)/2;
+	var yOffset = (yMax - high)/3;
+
+	var settings = 'width='+wide+',height='+high+',screenX='+xOffset+',screenY='+yOffset+',top='+yOffset+',left='+xOffset+', resizable=yes, toolbar=no,location=no,directories=no,status=no,menubar=no,scrollbars=yes';
+
+	window.open( url, 'RouteTbl', settings );
+}
+function postRouting( state, destip, submask, nextip, cost, itf)
+{
+	if (state == 1)
+		document.route.enable.checked = true;
+	else
+		document.route.enable.checked = false;
+	document.route.destNet.value = destip;
+	document.route.subMask.value = submask;
+	document.route.nextHop.value = nextip;
+	document.route.metric.value = cost;
+	//document.route.interface.value = itf;
+}
+
+function  delRuleCheck()
+{
+	if(document.route.select.length)
+	{
+	  	for(i=0;i<document.route.select.length;i++)   
+	  	{ 
+	   		if(document.route.select[i].checked)
+	   			return deleteClick();
+	  	}
+	}else
+	{
+		if(document.route.select.checked)
+	   		return deleteClick();
+	}
+
+	alert("please select an entry to delete!"); 
+	return false; 
+}
+
+function updateClick()
+{
+	var sel=0;
+
+	if(document.route.select.length)
+	{
+	  	for(i=0;i<document.route.select.length;i++)   
+	  	{ 
+	    	if(document.route.select[i].checked)   
+	    	sel = 1;
+	  	}
+	}else
+	{
+		if(document.route.select.checked)
+	   		sel = 1;
+	}
+
+	if (!sel) {
+		alert("please select an entry to update!");
+		return false;
+	}
+
+	return (addClick());
+}
+</SCRIPT>
+<link href="stylemain.css" rel="stylesheet" type="text/css">
+</head>
+
+<body>
+<blockquote>
+
+<script language="JavaScript">
+	TabHeader="Advanced";
+	SideItem="Routing";
+	HelpItem="Routing";
+</script>
+<script type='text/javascript'>
+	mainTableStart();
+	logo();
+	TopNav();
+	ThirdRowStart();
+	Write_Item_Images();
+	mainBodyStart();
+</script>
+
+<table id=box_header border=0 cellSpacing=0>
+	<tr>
+		<td class=topheader>Routing Configuration</td>
+	</tr>
+	<tr>
+		<td class=content>
+			<p>This page is used to configure the routing information. Here you can add/delete IP routes.
+            </p>
+		</td>
+	</tr>
+</table>
+<br>
+<form action="form2Routing.cgi" method=POST name="route">
+<table id=body_header border=0 cellSpacing=0>
+    <tr>
+		<td class=topheader>Host</td>
+	</tr>
+	<tr>
+		<td class="content" align="left">
+  			<table class="formarea" border="0" cellpadding="0" cellspacing="0" width="500">
+    			<tr>
+    				<td class='form_label_left'>
+                    Enable
+                    </td>
+    				<td class='form_label_right'>
+                    <input type="checkbox" name="enable" checked>        
+                    </td>
+    			</tr>
+                <tr>
+    				<td class='form_label_left'>
+                    Destination
+                    </td>
+    				<td class='form_label_right'>
+                    <input type="text" name="destNet" size="15" maxlength="15">       
+                    </td>
+    			</tr>
+                <tr>
+    				<td class='form_label_left'>
+                    Subnet Mask
+                    </td>
+    				<td class='form_label_right'>
+                    <input type="text" name="subMask" size="15" maxlength="15">   
+                    </td>
+    			</tr>
+                <tr>
+    				<td class='form_label_left'>
+                    Next Hop
+                    </td>
+    				<td class='form_label_right'>
+                    <input type="text" name="nextHop" size="15" maxlength="15"> 
+                    </td>
+    			</tr>
+                <tr>
+    				<td class='form_label_left'>
+                    Metric
+                    </td>
+    				<td class='form_label_right'>
+                    <input type="text" name="metric" value=2 size="5" maxlength="5">
+                    </td>
+    			</tr>
+			</table> 
+		</td>
+	</tr>
+</table>  
+<br>
+<p align=center>
+<input type="submit" value="Add Route" name="addRoute" onClick="return addClick()">&nbsp;&nbsp;
+<input type="submit" value="Update" name="updateRoute" onClick="return updateClick()">&nbsp;&nbsp;
+<input type="submit" value="Delete Selected" name="delRoute" onClick="return delRuleCheck()">&nbsp;&nbsp;
+<input type="submit" value="Delete All" name="delAll" onClick="return deleteAllClick()">&nbsp;&nbsp;
+<input type="button" value="Show Routes" name="showRoute" onClick="routeClick('routetbl.htm')">
+</p>
+
+<table id=body_header border=0 cellSpacing=0>
+    <tr>
+		<td class=topheader>Static Route Table</td>
+	</tr>
+	<tr>
+		<td class=content>
+			<p>Max rule number:
+			<VWS_FUNCTION (void*)webGetMaxRouteNum();>
+			</p>
+		</td>
+	</tr>	
+	<tr>
+		<td class=content>
+  			<table class=formlisting border=0>
+    			<tr class=form_label_row>
+                    <td class='form_label_col' align=center width="5%">
+                    Select
+                    </td>
+                    <td class='form_label_col' align=center width="5%">
+                    State
+                    </td>
+                    <td class='form_label_col' align=center width="8%">
+                    Destination
+                    </td>
+                    <td class='form_label_col' align=center width="8%">
+                    Subnet Mask
+                    </td>
+                    <td class='form_label_col' align=center width="8%">
+                    NextHop
+                    </td>
+                    <td class='form_label_col' align=center width="8%">
+                    Metric
+                    </td>
+                </tr>
+				<VWS_FUNCTION (void*)showRoutingCfgFunc();>
+            </table>
+        </td>
+    </tr>
+</table>
+
+<input type="hidden" NAME="submit.htm?routing.htm" value=<VWS_FUNCTION (void*)SendKeyCSRF();>>
+</form>
+
+<script type='text/javascript'>
+	mainBodyEnd();
+	ThirdRowEnd();
+	Footer()
+	mainTableEnd()
+</script>
+
+</blockquote>
+</body>
+
+</html>
+
+

@@ -1,0 +1,132 @@
+<VWS_FUNCTION (void*)SendWebMetaStr();>
+<VWS_FUNCTION (void*)SendWebCssStr();>
+<title>Wi-Fi Protected Setup</title>
+<script>
+//WPS was disabled automatically because WPS2.0 has some restrictions to enable WPS
+<VWS_SCREEN (char*) webShowWlanWSC_INIT1[];>
+
+var warn_msg1="WPS was disabled automatically because wireless mode setting could not be supported. " +
+				'You need go to Wireless/Basic page to modify settings to enable WPS.';
+var warn_msg2='WPS was disabled automatically because Radius Authentication could not be supported. ' +
+				'You need go to Wireless/Security page to modify settings to enable WPS.';
+var warn_msg3="PIN number was generated. You have to click 'Apply Changes' button to make change effectively.";
+var warn_msg4='WPS was disabled automatically because WPS2.0 has some restrictions to enable WPS:<BR>' +
+				'1. Broadcast SSID must be enabled.(Setting is in Wireless/Advanced page)<br>' +
+				'2. The encryption of security must not be WEP or WPA-TKIP/WPA2-TKIP.(Setting is in Wireless/Security page)<br>' +
+				'3. If ACL mode is set to "Allow List", the list must not be empty.(Setting is in Wireless/Access Control page)';
+var disable_all=0;
+
+<VWS_SCREEN (char*) webShowWlanWSC_WLANMODE[];>
+
+if (mode == 0 || mode == 3)
+	disable_all = check_wps_enc(encrypt, enable1x, wpa_auth);
+if (disable_all == 0 && isWPSLimit == 1){
+	disable_all = 4;
+}else{
+	disable_all = check_wps_wlanmode(mode, is_adhoc);
+}
+
+function showWPSEnable()
+{	
+	if (disable_all) {
+		disableButton(document.formWsc.next);
+	}
+}
+</script>
+</head>
+
+<body>
+<blockquote>
+
+<script language="JavaScript">
+	TabHeader="Wireless";
+	SideItem="WPS";
+	HelpItem="Wps";
+</script>
+<script type='text/javascript'>
+	mainTableStart();
+	logo();
+	TopNav();
+	ThirdRowStart();
+	Write_Item_Images();
+	mainBodyStart();
+</script>
+
+<form action=form2Wsc.cgi method=POST name="formWsc">
+	<table id=box_header border=0 cellSpacing=0>
+		<tr>
+			<td class=topheader>
+				WPS Setup
+			</td>
+		</tr>
+		<tr>
+			<td class=content>
+				<p>
+				  Through this process, You can easily add wireless clients to the network without the need for any specific configuration, such as SSID, security mode or password.
+				</p>
+			</td>
+		</tr>
+	</table>
+
+	<table id=body_header border=0 cellSpacing=0>
+		<tr>
+			<td class=topheader>WPS Setup
+			</td>
+		</tr>
+
+		<tr>
+			<td class=content>
+				<b>
+					WPS (WiFi Protected Setup), easily connect devices to a wireless router.
+				</b>
+				<br>
+				<p>
+					To use the wizard to add a wireless client to WPS-enabled wireless router, the client must support WPS.
+				</p>
+				<p>
+					Check the user manual or the box of the wireless client to confirm whether it supports the WPS.
+				</p>
+				<p>
+					If the wireless client does not support WPS, you must configure it manually.
+				</p>
+			</td>
+		</tr>	
+	</table>
+
+	<p  align=center>
+	<input type="submit" value="Next" name="next">
+	</p>
+	<INPUT TYPE="hidden" NAME="submit.htm?wlwps_step2.htm" VALUE=<VWS_FUNCTION (void*)SendKeyCSRF();>>
+	<script>
+		if (disable_all) {
+			document.write("<font size=2><em>");
+			if (disable_all == 1)
+				document.write(warn_msg1);
+			else if (disable_all == 2)
+				document.write(warn_msg2);
+			else if (disable_all == 4)
+				document.write(warn_msg4);
+		}
+		if(is_WPSDisabled)
+		{
+			disableButton(document.formWsc.next);
+		}
+	</script>
+</form>
+
+<script>
+showWPSEnable();
+</script>
+<script type='text/javascript'>
+	mainBodyEnd();
+	ThirdRowEnd();
+	Footer();
+	mainTableEnd();
+</script>
+
+</blockquote>
+</body>
+
+</html>
+
+

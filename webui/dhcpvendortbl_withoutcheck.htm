@@ -1,0 +1,235 @@
+<VWS_FUNCTION (void*)SendWebMetaStr();>
+<VWS_FUNCTION (void*)SendWebCssStr();>
+<title>Vendor IP Range Set </title>
+<SCRIPT>
+var pool_ipprefix;
+
+function postsetting(devname, startip, endip, gwip, option)
+{
+	document.ipRange.name.value = devname;
+	document.ipRange.sIp.value = startip;
+	document.ipRange.dIp.value = endip;
+        document.ipRange.gwIp.value = gwip;
+	while(1){
+	    var option=option.replace("+"," ");
+	    for (var i=0; i<option.length; i++) {
+	      if ( option.charAt(i) == "+")
+	  		break;
+	    }
+	    if(i>=option.length)
+	      break;
+	}
+	document.ipRange.Opt60.value = option;
+}
+
+function checkInputIP(client)
+{
+	var pool_ip, mask,ipstart,ipend;
+	var i, mask_d, ip_d, pool_d,ipstart_d,ipend_d;
+	var pool_ip_d, client_d;
+	
+	pool_ip = document.ipRange.lan_ip.value;
+	mask = document.ipRange.lan_mask.value;
+	ipstart = document.ipRange.lan_dhcpRangeStart.value;
+	ipend = document.ipRange.lan_dhcpRangeEnd.value;
+	
+	for( i=1;i<5;i++ ) {
+		mask_d = getDigit(mask, i);
+		pool_ip_d = getDigit(pool_ip, i);
+		client_d = getDigit(client, i);
+		ipstart_d = getDigit(ipstart, i);
+		ipend_d = getDigit(ipend, i);
+
+		if( (pool_ip_d & mask_d) != (client_d & mask_d ) ) {
+			return false;
+		}
+	}
+
+	if( (ipstart_d > client_d) || (ipend_d < client_d) ) {
+			return false;
+	}
+		
+	return true;
+}
+
+function addClick() 
+{
+	ipstart = document.ipRange.lan_dhcpRangeStart.value;
+	ipend = document.ipRange.lan_dhcpRangeEnd.value;
+
+	if (document.ipRange.name.value=="") {
+		alert("device name cannot be NULL!");
+		document.ipRange.name.focus();
+		return false;
+	}
+
+	if (!checkIP(document.ipRange.sIp)) {
+		document.ipRange.sIp.focus();
+		return false;
+	}
+
+	if (!checkIP(document.ipRange.dIp)) {
+		document.ipRange.dIp.focus();
+		return false;
+	}
+	
+	if (document.ipRange.gwIp.value=="") {
+   	   	alert("Please input DHCP IP pool default gateway.");
+		document.ipRange.dfgw.focus();
+		return false;
+	}
+	if (!checkIP( document.ipRange.gwIp)) {
+		document.ipRange.dfgw.focus();
+		return false;
+	}
+	
+	if (document.ipRange.Opt60.value=="") {
+		alert("option60 cannot be NULL!");
+		document.ipRange.Opt60.focus();
+		return false;
+	}
+
+	if(!checkNetwork(ipstart, document.ipRange.sIp.value)) {
+		alert('Invalid Source range of IP Address. It should be in IP pool range.');
+		document.ipRange.sIp.focus();
+		return false;
+	}
+
+	if(!checkNetwork(document.ipRange.dIp.value,ipend)) {
+		alert('Invalid Destination range of IP Address. It should be in IP pool range.');
+		document.ipRange.dIp.focus();
+		return false;
+	}
+
+	if(!checkNetwork(document.ipRange.sIp.value, document.ipRange.dIp.value)) {
+		alert('Invalid IP range, endip should be larger than startip.');
+		document.ipRange.dIp.focus();
+		return false;
+	}
+	return true;
+}
+
+</SCRIPT>
+<link href="stylemain.css" rel="stylesheet" type="text/css">
+</head>
+
+
+<body>
+<blockquote>
+<div id=maincontent style="width:500">
+<table id="box_header" border=0 cellSpacing=0>
+	<tr>
+		<td class="topheader">Device IP Range Configure</td>
+	</tr>
+	<tr>
+		<td class="content">
+			<p>This page is used to configure the IP address range based on device type.</p>
+		</td>
+	</tr>
+</table>
+
+<form action="formIpRange.cgi" method=POST name="ipRange">
+
+<input type="hidden" name="lan_ip" value=
+<VWS_SCREEN (char*) xscrnLanIPAddr[];>
+>
+<input type="hidden" name="lan_mask" value=
+<VWS_SCREEN (char*) xscrnLanSubnetMask[];>
+>
+<input type="hidden" name="lan_dhcpRangeStart" value=
+<VWS_SCREEN (char*) xscrnDhcpdHostStartIp[];>
+>
+<input type="hidden" name="lan_dhcpRangeEnd" value=
+<VWS_SCREEN (char*) xscrnDhcpdHostEndIp[];>
+>
+<input type="hidden" name="lan_dhcpSubnetMask" value=
+<VWS_SCREEN (char*) xscrnLanSubnetMask[];>
+>
+<input type="hidden" name="ltime" value=
+<VWS_SCREEN (char*) xscrnDhcpdLease[];>
+>
+
+<input type="hidden" name="dname" value=
+<VWS_SCREEN (char*) xscrnDhcpdDomain[];>
+>
+
+<table id="body_header" border="0" cellSpacing="0">
+	<tr>
+		<td class="topheader">Device IP Range</td>
+	</tr>
+	<tr>
+		<td class="content" align="left">
+			<table class="formarea" border="0" cellpadding="0" cellspacing="0" width="450">
+				<tr>
+					<td class="form_label_left">device name:</td>
+					<td class="form_label_right">
+                    	<input type="text" name="name" size="20" maxlength="20">
+                    </td>
+				</tr>
+
+				<tr>
+					<td class="form_label_left">start address:</td>
+					<td class="form_label_right">
+                    	<input type="text" name="sIp" size="20" maxlength="15">
+                    </td>
+				</tr>
+
+				<tr>
+					<td class="form_label_left">end address:</td>
+					<td class="form_label_right">
+                    	<input type="text" name="dIp" size="20" maxlength="15">
+                    </td>
+				</tr>
+
+				<VWS_SCREEN (char*) xscrnDhcpdSPDefaultGateway[];>
+
+				<tr>
+					<td class="form_label_left">option60:</td>
+					<td class="form_label_right">
+                    	<input type="text" name="Opt60" size="20" maxlength="20">
+                    </td>
+				</tr>
+			</table>
+		</td>
+	</tr>
+</table>
+<br>
+<input type="submit" value=" add " name="add" onClick="return addClick()">&nbsp;&nbsp;
+<input type="submit" value=" delete " name="del">&nbsp;&nbsp;
+<input type="submit" value=" modify " name="mod" onClick="return addClick()">&nbsp;&nbsp;
+<input type="button" value=" Close " name="close" onClick="javascript: window.close();">
+<br>
+<table id="body_header" border="0" cellspacing="0">
+	<tr>
+    	<td class="topheader">IP Range Table</td>
+    </tr>
+    <tr>
+    	<td class="content" align="left">
+        	<table class="formlisting" border="0" cellpadding="0" cellspacing="0" width="500">
+            	<tr class="form_label_row">
+                	<td class="form_label_col">Select</td>
+                    <td class="form_label_col">device name</td>
+                    <td class="form_label_col">start address</td>
+                    <td class="form_label_col">end address</td>
+                    <td class="form_label_col">default gateway</td>
+                    <td class="form_label_col">option60</td>
+                </tr>
+				<VWS_FUNCTION (void*)showVendorClassTable();>
+            </table>
+        </td>
+    </tr>
+</table>
+<INPUT TYPE="hidden" NAME="submit.htm?dhcpvendortbl_withoutcheck.htm" VALUE=<VWS_FUNCTION (void*)SendKeyCSRF();>>
+<script>
+	
+</script>
+</form>
+
+</div>
+
+</blockquote>
+</body>
+
+</html>
+
+

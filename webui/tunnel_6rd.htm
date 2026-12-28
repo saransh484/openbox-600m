@@ -1,0 +1,486 @@
+<VWS_FUNCTION (void*)SendWebMetaStr();>
+<VWS_FUNCTION (void*)SendWebCssStr();>
+<title>Tunnel Configuration</title>
+<script>
+function addClick()
+{
+	with(document.formGifTunnel)
+  	{
+		if (localaddr.value=="" || remoteaddr.value=="" ) {
+	  		alert("IP address can not be empty!");
+		    	return false;
+		}
+
+		if(!checkIP(localaddr)) {
+			//alert("Please input valid tunnel local ip address!");
+			return false;
+		}
+
+	 	if(!checkIP(remoteaddr)) {
+			//alert("Please input valid tunnel remote ip address!");
+			return false;
+		}
+
+		if (ipaddr.value=="") {
+	  		alert("IPv6 address can not be empty!");
+		    	return false;
+		}
+
+		if (prefixlen.value=="") {
+	  		alert("Prefix length can not be empty!");
+		    	return false;
+		}
+
+		if(!isUnicastIpv6Address(ipaddr.value)){
+			alert("Please input valid ipv6 address!");
+		    	return false;
+		}
+
+		prefix = parseInt(prefixlen.value,10);
+		if(prefix<=0 || prefix >64){
+			alert("Prefix value should be between 1 and 64!");
+		    	return false;
+		}
+			
+	}
+ 	return true;
+}
+
+function addClickstf()
+{
+	with(document.formStfTunnel)
+  	{
+  		if(enablestf.checked==true){
+	  		if(interfacestf.value==""){
+				alert("Prefix select a wan interface!");
+			    	return false;
+	  		}
+	  		if(modestf.value=="0"){//6to4
+				if (relayip.value) {
+			  		if(!checkIP(relayip)) {
+						return false;
+					}
+				}	
+			}else{ //6rd
+				if(mode6rd.value=="1"){//manual
+					if(prefix_6rd.value==""){
+						alert("Prefix can not be empty!");
+			    			return false;
+					}
+					if(prefixlen_6rd.value==""){
+						alert("Prefix length can not be empty!");
+			    			return false;
+					}
+					if(masklen_6rd.value==""){
+						alert("Mask length can not be empty!");
+			    			return false;
+					}
+					if(relayip_6rd.value==""){
+						alert("Relay ip can not be empty!");
+			    			return false;
+					}
+					if(!isUnicastIpv6Address(prefix_6rd.value)){
+						alert("Please input valid ipv6 address!");
+					    	return false;
+					}
+					prefixlen = parseInt(prefixlen_6rd.value,10);
+					if(prefixlen<=0 || prefixlen >64){
+						alert("Prefix length should be between 1 and 64!");
+					    	return false;
+					}
+					masklen = parseInt(masklen_6rd.value,10);
+					if(masklen<0 || masklen >32){
+						alert("Mask length should be between 0 and 32!");
+					    	return false;
+					}
+					if(!checkIP(relayip_6rd)) {
+						return false;
+					}
+				}
+					
+			}
+		}
+	}
+ 	return true;
+}
+
+function addClickds()
+{
+	with(document.formDsliteTunnel)
+  	{
+  		if(enabledslite.checked==true){
+  			if(modedslite.value=="0"){
+				if(interfaceds.value==""){
+					alert("Please select WAN interface!");
+				    	return false;
+		  		}
+  			}else{
+				if(B4addr.value==""){
+					alert("B4 address can not be empty!");
+				    	return false;
+				}
+				if(AFTRaddr.value==""){
+					alert("AFTR address can not be empty!");
+				    	return false;
+				}
+
+				if(!isUnicastIpv6Address(B4addr.value)){
+					alert("Please input valid B4 address!");
+					return false;
+				}
+
+				if(!isUnicastIpv6Address(AFTRaddr.value)){
+					alert("Please input valid AFTR address!");
+					return false;
+				}
+			}
+		}
+	}
+ 	return true;
+}
+
+function initTunnel()
+{
+	enableChange();
+	enabledsChange();
+}
+
+function enableChange()
+{
+	with(document.formStfTunnel)
+  	{
+		if(enablestf.checked==false){
+			interfacestf.disabled=true;
+			modestf.disabled=true;
+			if(document.getElementById("config6to4"))
+	  			document.getElementById("config6to4").style.display = "none";
+	  		if(document.getElementById("config6rd"))
+	  			document.getElementById("config6rd").style.display = "none";
+		}else{
+			interfacestf.disabled=false;
+			modestf.disabled=false;
+			
+			modeChange();
+		}	
+	}
+
+}
+
+function modeChange()
+{
+    	with(document.formStfTunnel)
+  	{
+  	 	if (modestf.value=="0") {
+      			if(document.getElementById("config6to4"))
+	  			document.getElementById("config6to4").style.display = "";
+	  		if(document.getElementById("config6rd"))
+	  			document.getElementById("config6rd").style.display = "none";
+		}else{
+	  		if(document.getElementById("config6to4"))
+	  			document.getElementById("config6to4").style.display = "none";
+			if(document.getElementById("config6rd"))
+	  			document.getElementById("config6rd").style.display = "";
+	  		mode6rdChange();
+		}
+	}
+
+}
+
+function mode6rdChange()
+{
+    	with(document.formStfTunnel)
+  	{
+		if (mode6rd.value=="0") {
+    	 		if(document.getElementById("relay6rd"))
+  	  			document.getElementById("relay6rd").style.display = "none";
+  	  		if(document.getElementById("prefix6rd"))
+  	  			document.getElementById("prefix6rd").style.display = "none";
+  	  		if(document.getElementById("masklen6rd"))
+  	  			document.getElementById("masklen6rd").style.display = "none";
+		}else{
+        		if(document.getElementById("relay6rd"))
+  	  			document.getElementById("relay6rd").style.display = "";
+  	  		if(document.getElementById("prefix6rd"))
+  	  			document.getElementById("prefix6rd").style.display = "";
+  	  		if(document.getElementById("masklen6rd"))
+  	  			document.getElementById("masklen6rd").style.display = "";
+      		}	
+      }
+}
+
+function dsmodeChange()
+{
+    	with(document.formDsliteTunnel)
+  	{
+  	 	if (modedslite.value=="0") {
+      			if(document.getElementById("configdsinf"))
+	  			document.getElementById("configdsinf").style.display = "";
+	  		if(document.getElementById("configdsaddr"))
+	  			document.getElementById("configdsaddr").style.display = "none";
+		}else{
+	  		if(document.getElementById("configdsinf"))
+	  			document.getElementById("configdsinf").style.display = "none";
+			if(document.getElementById("configdsaddr"))
+	  			document.getElementById("configdsaddr").style.display = "";
+		}
+	}
+
+}
+
+function enabledsChange()
+{
+	with(document.formDsliteTunnel)
+  	{
+		if(enabledslite.checked==false){
+			modedslite.disabled=true;
+			if(document.getElementById("configdsinf"))
+	  			document.getElementById("configdsinf").style.display = "none";
+	  		if(document.getElementById("configdsaddr"))
+	  			document.getElementById("configdsaddr").style.display = "none";
+		}else{
+			modedslite.disabled=false;
+			
+			dsmodeChange();
+		}	
+	}
+
+}
+</script>
+</head>
+
+<body  onLoad="initTunnel()">
+<blockquote>
+<h2><font color="#0000FF">Tunnel Configuration</font></h2>
+
+<table border=0 width="500" cellspacing=4 cellpadding=0>
+<tr><td colspan="4"><font size=2>
+	 This page is used to config tunnels to connect ipv4 and ipv6 networks.
+</font></td></tr>
+
+<tr><td><hr size=1 noshade align=top></td></tr>
+</table>
+<table border=0 width="500" cellspacing=4 cellpadding=0>
+<form action="form2gif.cgi" method=POST name="formGifTunnel">
+<tr>
+	<td><font size=2><b>General v6inv4 Tunnel:</b></font></td>
+</tr>
+<tr>
+	<td width="30%" align="left"><font size=2><b>Interface Name:</b></font></td>
+	<td align="left">
+	<SELECT NAME="gifnum" WIDTH=30 >
+	<OPTION VALUE="0" SELECTED> gif0</OPTION>
+	<OPTION VALUE="1" > gif1</OPTION>
+	</SELECT>
+	</td>
+	<td></td>
+   	<td></td>
+</tr>
+<tr>
+  <td width="30%" align="left"><font size=2><b>Tunnel Endpoints<br>(local ipv4-remote ipv4):</b></font></td>
+  <td width="70%" align="left"><INPUT TYPE="TEXT" NAME="localaddr" SIZE="15" MAXLENGTH="15" VALUE="" > - <INPUT TYPE="TEXT" NAME="remoteaddr" SIZE="15" MAXLENGTH="15" VALUE="" ></td>
+ </tr>
+<tr>
+  <td width="30%" align="left"><font size=2><b>Local IPv6 Address:</b></font></td>
+  <td width="70%" align="left"><INPUT TYPE="TEXT" NAME="ipaddr" SIZE="32" MAXLENGTH="64" VALUE="" > / <input type='text' size="5" name="prefixlen"></td>
+</tr>
+<tr>
+<td>
+<p>
+     <input type="submit" value="Apply Changes" onClick="return addClick()">&nbsp;&nbsp;
+     <input type="hidden" name="submit.htm?tunnel_6rd.htm" VALUE=<VWS_FUNCTION (void*)SendKeyCSRF();>>
+</p>
+</td>
+</tr>
+</form>
+</table>
+
+<br>
+<form method=POST Action="form2GifDel.cgi">
+<INPUT TYPE="HIDDEN" NAME="gifnumDel" VALUE="" >
+<table border=0 width=500>
+  <tr><font size=2><b>Current General Tunnel Table:</b></font></tr>
+  <tr>
+  <td align=center bgcolor="#808080"><font size="2"><b>Interface Name</b></font></td>
+  <td align=center bgcolor="#808080"><font size="2"><b>Tunnel Local </b></font></td>
+  <td align=center bgcolor="#808080"><font size="2"><b>Tunnel Remote</b></font></td>
+  <td align=center bgcolor="#808080"><font size="2"><b>Address</b></font></td>
+  <td align=center bgcolor="#808080"><font size="2"><b>Action</b></font></td>
+  </tr>
+<VWS_FUNCTION (void*)showGifTable();>
+</table>
+<INPUT TYPE="HIDDEN" NAME="submit.htm?tunnel_6rd.htm" VALUE=<VWS_FUNCTION (void*)SendKeyCSRF();> >
+</form>
+
+<br>
+<br>
+<br>
+
+<form action="form2stf.cgi" method=POST name="formStfTunnel">
+<table border=0 width="500" cellspacing=4 cellpadding=0>
+<tr>
+	<td><font size=2><b>Special v6inv4 Tunnel:</b></font></td>
+</tr>
+ <tr>
+      <td width="30%"><font size=2><b>Enable:</b></td>
+      <td width="70%"><input type="checkbox" name="enablestf"
+      <VWS_SCREEN (char*) xscrnstfEnabled[];> 
+      onClick="enableChange()"></td>
+  </tr>
+<tr>
+	<td width="30%" align="left"><font size=2><b>Interface:</b></font></td>
+	<td align="left">
+	<VWS_SCREEN (char*) xscrnstfInterface[];>
+	</td>
+	<td></td>
+   	<td></td>
+</tr>
+
+<tr>
+	<td width="30%" align="left"><font size=2><b>Mode:</b></font></td>
+	<td align="left">
+
+<SELECT NAME="modestf" WIDTH=30 onChange="modeChange()">
+	<VWS_SCREEN (char*) xscrnstfMode[];>
+</SELECT>
+	</td>
+	<td></td>
+   	<td></td>
+</tr>
+</table>
+
+<div  id="config6to4" style="display:none">
+<table border=0 width="500" cellspacing=4 cellpadding=0>
+<tr>
+  <td width="30%" align="left"><font size=2><b>Relay Router:</b></font></td>
+  <td width="70%" align="left"><INPUT TYPE="TEXT" NAME="relayip" SIZE="15" MAXLENGTH="15"  VALUE = 
+  <VWS_SCREEN (char*) xscrn6to4Relay[];> 
+  ></td>
+</tr>
+</table>
+</div>
+
+<div  id="config6rd" style="display:none">
+<table border=0 width="500" cellspacing=4 cellpadding=0>
+<tr>
+	<td width="30%" align="left"><font size=2><b>6rd Mode:</b></font></td>
+	<td align="left">
+<SELECT NAME="mode6rd" WIDTH=30 onChange="mode6rdChange()">
+	<VWS_SCREEN (char*) xscrn6rdMode[];>
+</SELECT>
+	</td>
+	<td></td>
+   	<td></td>
+</tr>
+<tr id="prefix6rd" style="display:none">
+  <td width="30%" align="left"><font size=2><b>6rd Prefix:</b></font></td>
+  <td width="70%" align="left"><INPUT TYPE="TEXT" NAME="prefix_6rd" SIZE="32" MAXLENGTH="64" VALUE = 
+  <VWS_SCREEN (char*) xscrn6rdPrefix[];>
+  > / <input type='text' size="5" name="prefixlen_6rd" VALUE = 
+  <VWS_SCREEN (char*) xscrn6rdPrefixlen[];>
+  ></td>
+</tr>
+<tr id="masklen6rd" style="display:none">
+  <td width="30%" align="left"><font size=2><b>6rd Ipv4 Mask Length:</b></font></td>
+  <td width="70%" align="left"><INPUT TYPE="TEXT" NAME="masklen_6rd" SIZE="5" MAXLENGTH="5" VALUE = 
+  <VWS_SCREEN (char*) xscrn6rdMasklen[];> 
+  ></td>
+ </tr>
+<tr id="relay6rd" style="display:none">
+  <td width="30%" align="left"><font size=2><b>Relay Router:</b></font></td>
+  <td width="70%" align="left"><INPUT TYPE="TEXT" NAME="relayip_6rd" SIZE="15" MAXLENGTH="15" VALUE = 
+  <VWS_SCREEN (char*) xscrn6rdRelay[];>
+  ></td>
+</tr>
+</table>
+</div>
+
+<table border=0 width="500" cellspacing=4 cellpadding=0>
+<tr>
+<td>
+<p>
+     <input type="submit" value="Apply Changes" onClick="return addClickstf()">&nbsp;&nbsp;
+     <input type="hidden" name="submit.htm?tunnel_6rd.htm" VALUE=<VWS_FUNCTION (void*)SendKeyCSRF();>>
+</p>
+</td>
+</tr>
+</table>
+</form>
+
+<br>
+<br>
+<br>
+
+<div id="dslite" style="display:none">
+<form action="form2dslite.cgi" method=POST name="formDsliteTunnel">
+<table border=0 width="500" cellspacing=4 cellpadding=0>
+<tr>
+	<td><font size=2><b>DS-Lite Tunnel:</b></font></td>
+</tr>
+<tr>
+      <td width="30%"><font size=2><b>Enable:</b></td>
+      <td width="70%"><input type="checkbox" name="enabledslite"
+      <VWS_SCREEN (char*) xscrndsEnabled[];> 
+      onClick="enabledsChange()"></td>
+ </tr>
+ <tr>
+	<td width="30%" align="left"><font size=2><b>Mode:</b></font></td>
+	<td align="left">
+
+	<SELECT NAME="modedslite" WIDTH=30 onChange="dsmodeChange()">
+		<VWS_SCREEN (char*) xscrndsMode[];>
+	</SELECT>
+	</td>
+</tr>
+</table>
+<div  id="configdsinf" style="display:none">
+<table border=0 width="500" cellspacing=4 cellpadding=0>
+<tr>
+	<td width="30%" align="left"><font size=2><b>Interface:</b></font></td>
+	<td align="left">
+	<VWS_SCREEN (char*) xscrndsInterface[];>
+	</td>
+</tr>
+</table>
+</div>
+<div  id="configdsaddr" style="display:none">
+<table border=0 width="500" cellspacing=4 cellpadding=0>
+<tr>
+  <td width="30%" align="left"><font size=2><b>Tunnel Endpoints<br>(B4-AFTR):</b></font></td>
+  <td width="70%" align="left"><INPUT TYPE="TEXT" NAME="B4addr" SIZE="20" MAXLENGTH="64" 
+ <VWS_SCREEN (char*) xscrndsB4addr[];> 
+  > - <INPUT TYPE="TEXT" NAME="AFTRaddr" SIZE="20" MAXLENGTH="64"  
+ <VWS_SCREEN (char*) xscrndsAFTRaddr[];> 
+  ></td>
+ </tr>
+ </table>
+</div>
+ <table border=0 width="500" cellspacing=4 cellpadding=0>
+<tr>
+<td>
+<p>
+     <input type="submit" value="Apply Changes" onClick="return addClickds()">&nbsp;&nbsp;
+     <input type="hidden" name="submit.htm?tunnel_6rd.htm" VALUE=<VWS_FUNCTION (void*)SendKeyCSRF();>>
+</p>
+</td>
+</tr>
+</table>
+</form>
+</div>
+
+<script language="JavaScript">
+
+function GifActionFunc( form , gifnum){
+  form.elements[0].value=gifnum;
+  form.submit();
+}
+
+</script>
+
+</blockquote>
+</body>
+</html>
+
+
+
+
+

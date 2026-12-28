@@ -1,0 +1,106 @@
+<VWS_FUNCTION (void*)SendWebMetaStr();>
+<VWS_FUNCTION (void*)SendWebCssStr();>
+<title>Wireless Repeater Setup</title>
+<script>
+<VWS_FUNCTION (void*)webGetLanIpMask();>
+function saveChanges()
+{
+	if (!checkIP(document.WlRepeaterFinish.ip))
+	{
+		alert("Illegal IP Address!");
+		return false;
+	}
+
+	if (!checkMaskSpecial(document.WlRepeaterFinish.mask))
+	{
+		alert("Illegal mask!");
+		return false;
+	}
+	if(document.WlRepeaterFinish.ip.value != lanip || document.WlRepeaterFinish.mask.value != lanmask)
+	{	
+		var msg="LAN IP address or Netmask change will result in failure of accessing to this Router.\n"
+				+"You should release and renew PC's IP address for the succedent configuraion. \n"
+				+"Are you sure you want to change the LAN IP address or Netmask?";
+		
+		if (!confirm(msg))
+			return false;
+	}
+	return true;
+}
+</script>
+
+</head>
+<body>
+<blockquote>
+
+<script language="JavaScript">
+	TabHeader="Wireless";
+	SideItem="Wireless Repeater";
+	HelpItem="wlrepeater";
+</script>
+<script type='text/javascript'>
+	mainTableStart();
+	logo();
+	TopNav();
+	ThirdRowStart();
+	Write_Item_Images();
+	mainBodyStart();
+</script>
+
+<form action="form2lansetup.cgi" method=POST name="WlRepeaterFinish">
+<table id="body_header" border=0 cellSpacing=0>
+	<tr>
+		<td class="topheader">Finish Configuration</td>
+	</tr>
+	<tr>
+		<td class=content>
+			<p>Step 3: click 'Finish' to save the configuration.</p>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			<p style="color:red">
+			We strongly recommend that you modify IP address of the local gateway to avoid IP address conflicts with the center of the AP. (ex. if IP address of AP is 192.168.1.1, you can modify IP address of the local gateway to 192.168.1.2). 
+			</p>
+		</td>
+	</tr>
+    <tr>
+    	<td class="content" align="left">
+        	<table class=formarea border="0" cellpadding="0" cellspacing="0" width="500">
+				<tr>
+					<td class=form_label_left>IP Address:</td>
+					<td class=form_label_right><input type="text" name="ip" size="15" maxlength="15" value=
+<VWS_SCREEN (char*) xscrnLanIPAddr[];>
+></td>
+				</tr>
+				<tr>
+					<td class=form_label_left>Subnet Mask:</td>
+					<td class=form_label_right><input type="text" name="mask" size="15" maxlength="15" value=
+<VWS_SCREEN (char*) xscrnLanSubnetMask[];>
+></td>
+				</tr> 
+			</table>
+		</td>
+	</tr>
+</table>
+
+	<p align=center>
+	<input type=submit value="Finish" name=wlrepeaterfinish onClick="return saveChanges()">&nbsp;
+	</p>
+	<INPUT TYPE="hidden" NAME="submit.htm?wlrepeater.htm" VALUE=<VWS_FUNCTION (void*)SendKeyCSRF();>>
+
+</form>
+
+<script type='text/javascript'>
+	mainBodyEnd();
+	ThirdRowEnd();
+	Footer()
+	mainTableEnd()
+</script>
+
+</blockquote>
+</body>
+
+</html>
+
+

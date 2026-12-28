@@ -1,0 +1,47 @@
+<VWS_FUNCTION (void*)SendWebMetaStr();>
+<title>Autoboot</title>
+<script>
+var wtime=20;
+function stop()
+{
+ //  clearTimeout(id); 
+}
+function start() 
+{ 
+   wtime--;
+   if (wtime >= 0)
+   { 
+      document.wlanWait.time.value = wtime;
+      id=setTimeout("start()",1000);
+   }
+   if (wtime == 0)
+   { 
+      document.wlanWait.submit();
+      return true;
+   }
+}
+</script>
+</head>
+<body onLoad="start();" onUnload="stop();">
+<blockquote>
+<h2><font color="#0000FF">WLAN Restart!</font></h2>
+<hr>
+
+<form action="form2WlanWait.cgi" method=POST name="wlanWait">
+	<font color=red><h4>
+		WLAN is restarting! Please wait...
+		</h4></font>
+	
+	<font color=red><h4>Please wait 
+		<INPUT TYPE=text NAME=time size=2>
+		 s</h4></font>
+
+	<INPUT TYPE="hidden" NAME=
+		<VWS_FUNCTION (void*)webGetWlanRedirectURL();>
+		VALUE=<VWS_FUNCTION (void*)SendKeyCSRF();>>
+</form>
+
+</blockquote>
+</body></html>
+
+

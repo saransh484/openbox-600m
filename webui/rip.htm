@@ -1,0 +1,186 @@
+<VWS_FUNCTION (void*)SendWebMetaStr();>
+<VWS_FUNCTION (void*)SendWebCssStr();>
+<title>Routing Configuration </title>
+
+<SCRIPT>
+
+function postRip(ifname, recvVer, sendVer)
+{
+	document.rip.rip_if.value = ifname;
+	document.rip.recv_ver.selectedIndex = recvVer;
+	document.rip.send_ver.selectedIndex = sendVer;
+}
+
+function  delRuleCheck()
+{
+	if(document.rip.select.length)
+	{	
+  		for(i=0;i<document.rip.select.length;i++)   
+  		{ 
+    		if(document.rip.select[i].checked)   
+    			return deleteClick();
+  		}
+	}else
+	{
+		if(document.rip.select.checked)
+    		return deleteClick();
+	}
+
+	alert("please select an entry to delete!"); 
+	return false; 
+}
+
+function updateState()
+{
+	if (document.rip.rip_on[0].checked) {
+		document.rip.rip_if.disabled = true;
+		document.rip.recv_ver.disabled = true;
+		document.rip.send_ver.disabled = true;
+		disableButton(document.rip.ripAdd);
+	}else{
+		document.rip.rip_if.disabled = false;
+		document.rip.recv_ver.disabled = false;
+		document.rip.send_ver.disabled = false;
+		enableButton(document.rip.ripAdd);
+	}
+}
+
+</SCRIPT>
+<link href="stylemain.css" rel="stylesheet" type="text/css">
+</head>
+
+<body onLoad="updateState()">
+<blockquote>
+
+<script language="JavaScript">
+	TabHeader="Advanced";
+	SideItem="RIP";
+	HelpItem="Rip";
+</script>
+<script type='text/javascript'>
+	mainTableStart();
+	logo();
+	TopNav();
+	ThirdRowStart();
+	Write_Item_Images();
+	mainBodyStart();
+</script>
+
+<table id=box_header border=0 cellSpacing=0>
+	<tr>
+		<td class=topheader>RIP Configuration</td>
+	</tr>
+	<tr>
+		<td class=content>
+			<p> Enable the RIP if you are using this device as a RIP-enabled router to
+    communicate with others using the Routing Information Protocol.<br>
+    Attention: if you want to enable RIP, please make sure remote control is enabled.
+            </p>
+		</td>
+	</tr>
+</table>
+<br>
+<form action="form2Rip.cgi" method=POST name="rip">
+<table id=body_header border=0 cellSpacing=0>
+	<tr>
+		<td class=topheader>RIP</td>
+	</tr>
+	<tr>
+		<td class="content" align="left">
+  			<table class="formarea" border="0" cellpadding="0" cellspacing="0" width="500">
+    			<tr>
+    				<td class='form_label_left' align=left>
+                    <input type="radio" value="0" name="rip_on" 
+<VWS_SCREEN (char*)xscrnRipIsDisabled[];>
+ onClick="updateState()">Off&nbsp;&nbsp;
+                    <input type="radio" value="1" name="rip_on"
+<VWS_SCREEN (char*)xscrnRipIsEnabled[];>
+ onClick="updateState()">On
+                    </td>
+                    <td class='form_label_right' align=left>
+                    <input type="submit" value="Apply" name="ripApp">
+                    </td>
+    			</tr>
+                <tr>
+    				<td class='form_label_left' align=left>
+                    Interface
+                    </td>
+                    <td class='form_label_right' align=left>
+                    <VWS_SCREEN (char*) scrnRipInterf[];>
+                    </td>
+    			</tr>
+                <tr>
+    				<td class='form_label_left' align=left>
+                    Recv Version
+                    </td>
+                    <td class='form_label_right' align=left>
+                    <select name="recv_ver" style="width:60">
+                    <option value="1">RIP1</option>
+                    <option value="2" >RIP2</option>
+                    <option value="3">Both</option>
+                    </select>
+                    </td>
+    			</tr>
+                <tr>
+    				<td class='form_label_left' align=left>
+                    Send Version
+                    </td>
+                    <td class='form_label_right' align=left>
+                    <select name="send_ver" style="width:60">
+                    <option value="1">RIP1</option>
+                    <option value="2" >RIP2</option>
+                    </select>
+                    </td>
+    			</tr>  
+			</table> 
+		</td>
+	</tr>
+</table>
+<br>
+<p align=center>
+<input type="submit" value="Add" name="ripAdd">&nbsp;&nbsp;
+<input type="submit" value="Delete" name="ripDel" onClick="return delRuleCheck()">&nbsp;&nbsp;
+</p>
+
+<table id=body_header border=0 cellSpacing=0>
+	<tr>
+		<td class=topheader>Rip Config List</td>
+	</tr>
+	<tr>
+		<td class=content>
+  			<table class=formlisting border=0>
+    			<tr class=form_label_row >
+                    <td class='form_label_col' width="5%">
+                    Select
+                    </td>
+                    <td class='form_label_col' width="5%">
+                    interface
+                    </td>
+                    <td class='form_label_col' width="5%">
+                    Recv Version
+                    </td>
+                    <td class='form_label_col' width="5%">
+                    Send Version
+                    </td>
+                </tr>
+                <VWS_FUNCTION (void*)showRipTableList();>
+            </table>
+        </td>
+    </tr>
+</table>
+<INPUT TYPE="hidden" VALUE=<VWS_FUNCTION (void*)SendKeyCSRF();> NAME="submit.htm?rip.htm">
+</form>
+
+<script type='text/javascript'>
+	mainBodyEnd();
+	ThirdRowEnd();
+	Footer()
+	mainTableEnd()
+</script>
+
+</blockquote>
+</body>
+
+</html>
+
+

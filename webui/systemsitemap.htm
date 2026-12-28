@@ -1,0 +1,53 @@
+<VWS_FUNCTION (void*)SendWebMetaStr();>
+<VWS_FUNCTION (void*)SendWebCssStr();>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>System Log</title>
+<script>
+var origLog="";
+function initLog(){var b=document.getElementById("logPre");if(!b)return;origLog=b.textContent.trim();if(!origLog)b.textContent="No syslog entries reported by firmware yet.";}
+function filterLog(){
+  var box=document.getElementById("logPre");if(!box)return;
+  if(!origLog){box.textContent="No syslog entries reported by firmware yet.";return;}
+  var q=(document.getElementById("logQ").value||"").toLowerCase();
+  var lv=(document.getElementById("logLv").value||"").toLowerCase();
+  var ls=origLog.split(/\r?\n/),out=[];
+  for(var i=0;i<ls.length;i++){
+    var l=ls[i].toLowerCase();
+    if((!q||l.indexOf(q)>=0)&&(!lv||l.indexOf(lv)>=0))out.push(ls[i]);
+  }
+  box.textContent=out.join("\n")||"No matching log entries.";
+}
+</script>
+</head>
+<body onload="initLog()">
+<blockquote>
+<script>TabHeader="Status";SideItem="System Log";HelpItem="";</script>
+<script>mainTableStart();logo();TopNav();ThirdRowStart();Write_Item_Images();mainBodyStart();</script>
+
+<div class="card">
+  <div class="card-head">System Log <span class="pill pill-warn" style="margin-left:8px">Unlocked &middot; Experimental</span></div>
+  <div class="card-body">
+    <p style="margin:0 0 12px;color:var(--muted)">Reads the compiled-in <span class="mono">xsyslogtable</span> hook from firmware core. Test on live hardware to confirm output.</p>
+    <div class="toolbar">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input type="search" id="logQ" oninput="filterLog()" placeholder="Search logs...">
+        <select id="logLv" onchange="filterLog()">
+          <option value="">All levels</option>
+          <option value="error">Error</option>
+          <option value="notice">Notice</option>
+          <option value="dhcp">DHCP</option>
+          <option value="wireless">Wireless</option>
+          <option value="pppoe">PPPoE</option>
+          <option value="firewall">Firewall</option>
+        </select>
+      </div>
+      <input type="button" value="Refresh" onclick="window.location.href='systemsitemap.htm'">
+    </div>
+    <pre id="logPre" class="log-box"><VWS_SCREEN (char*) xsyslogtable[];></pre>
+  </div>
+</div>
+
+<script>mainBodyEnd();ThirdRowEnd();Footer();mainTableEnd();</script>
+</blockquote>
+</body>
+</html>

@@ -1,0 +1,328 @@
+<VWS_FUNCTION (void*)SendWebMetaStr();>
+<VWS_FUNCTION (void*)SendWebCssStr();>
+<title>Wireless Repeater Setup</title>
+<SCRIPT>
+var InitRepeaterMode;
+
+
+
+function saveChanges()
+{
+ document.wlanSetup.startScanUplinkAp.value = "0";
+
+
+
+ if((document.wlanSetup.RepeaterMode.checked == true) && (!checkSpecialChar(document.wlanSetup.RepeaterSSID.value,1)))
+ {
+  alert('Invalid SSID. Some special characters  are not allowd.');
+  document.wlanSetup.RepeaterSSID.focus();
+  return false;
+ }
+ if((InitRepeaterMode == false) && (document.wlanSetup.RepeaterMode.checked == true))
+ {
+
+
+
+
+   if (confirm("DHCP mode will be set to 'none' if the repeater is enabled.\nBe sure to enable repeater?") == 0)
+   {
+    return false;
+   }
+ }
+ return true;
+}
+var wtime;
+function timerStart()
+{
+ if (wtime >= 0)
+ {
+  document.wlanSetup.scanUplinkAp.value = 'Surveying, do not interrupt, '+wtime+'s left';
+  wtime--;
+  setTimeout("timerStart()",1000);
+ }
+ else
+ {
+  document.wlanSetup.scanUplinkAp.value = "Site Survey";
+  enableCheckBox(document.wlanSetup.RepeaterMode);
+  enableButton(document.wlanSetup.scanUplinkAp);
+  enableButton(document.wlanSetup.save);
+  enableTextField(document.wlanSetup.RepeaterSSID);
+  document.wlanSetup.startScanUplinkAp.value = "2";
+  document.wlanSetup.submit();
+ }
+}
+function onClickScanUplinkAp()
+{
+ if((InitRepeaterMode == false) && (document.wlanSetup.RepeaterMode.checked == true))
+ {
+   if (confirm("DHCP mode will be set to 'none' if the repeater is enabled.\nBe sure to enable repeater?") == 0)
+   {
+    return false;
+   }
+ }
+ document.wlanSetup.startScanUplinkAp.value = "1";
+ document.wlanSetup.submit();
+ return true;
+}
+function onClickScanUplinkApNext()
+{
+ if("" == document.wlanSetup.RepeaterSSID.value)
+ {
+  alert('SSID cannot be empty!');
+  document.wlanSetup.RepeaterSSID.focus();
+  return false;
+ }
+ if(!checkSpecialCharAllSpace(document.wlanSetup.RepeaterSSID.value, 1))
+ {
+  alert('Invalid SSID!');
+  document.wlanSetup.RepeaterSSID.value = "";
+  document.wlanSetup.RepeaterSSID.focus();
+  return false;
+ }
+ if((InitRepeaterMode == false) && (document.wlanSetup.RepeaterMode.checked == true))
+ {
+  if (confirm("DHCP mode will be set to 'none' if the repeater is enabled.\nBe sure to enable repeater?") == 0)
+  {
+   return false;
+  }
+ }
+ document.wlanSetup.startScanUplinkAp.value = "3";
+ document.wlanSetup.submit();
+ return true;
+}
+function updateRepeater()
+{
+ if(document.wlanSetup.wlanDisabled.value == "ON")
+ {
+  disableCheckBox(document.wlanSetup.RepeaterMode);
+  disableButton(document.wlanSetup.scanUplinkAp);
+  disableButton(document.wlanSetup.save);
+  disableTextField(document.wlanSetup.RepeaterSSID);
+  if(document.wlanSetup.RepeaterMode.value=="off")
+  {
+   document.wlanSetup.RepeaterMode.checked = false;
+  }
+  else if(document.wlanSetup.RepeaterMode.value=="on")
+  {
+   document.wlanSetup.RepeaterMode.checked = true;
+  }
+  return;
+ }
+ if(document.wlanSetup.RepeaterMode.value=="off")
+ {
+  document.wlanSetup.RepeaterMode.checked = false;
+  InitRepeaterMode = false;
+  disableTextField(document.wlanSetup.RepeaterSSID);
+  disableButton(document.wlanSetup.scanUplinkAp);
+ }
+ else if(document.wlanSetup.RepeaterMode.value=="on")
+ {
+  document.wlanSetup.RepeaterMode.checked = true;
+  InitRepeaterMode = true;
+ }
+ if('1' == document.wlanSetup.startScanUplinkAp.value)
+ {
+  wtime = 5;
+  disableCheckBox(document.wlanSetup.RepeaterMode);
+  disableButton(document.wlanSetup.scanUplinkAp);
+  disableButton(document.wlanSetup.save);
+  disableTextField(document.wlanSetup.RepeaterSSID);
+  timerStart();
+ }
+ else
+ {
+  document.wlanSetup.startScanUplinkAp.value = "0";
+ }
+}
+function clickUpdateRepeater()
+{
+ if(document.wlanSetup.RepeaterMode.checked == false)
+ {
+  document.wlanSetup.RepeaterMode.value="off";
+  document.wlanSetup.RepeaterSSID.disabled = true;
+  document.wlanSetup.scanUplinkAp.disabled = true;
+ }
+ else if(document.wlanSetup.RepeaterMode.checked == true)
+ {
+  document.wlanSetup.RepeaterMode.value="on";
+  document.wlanSetup.RepeaterSSID.disabled = false;
+  document.wlanSetup.scanUplinkAp.disabled = false;
+ }
+}
+function isEmpty(ui)
+{
+ return (ui == null||ui == "");
+}
+function rightTrim(ui)
+{
+ var notValid=/\s$/;
+ while(notValid.test(ui))
+ {
+  ui=ui.replace(notValid,"");
+ }
+ return ui;
+}
+function postSsid(index)
+{
+ var wifiSecurity = arraySecurity[index];
+ var ssid = arraySsid[index];
+ document.wlanSetup.RepeaterSSID.value = rightTrim(ssid);
+ var encryMethod00 = "None";
+ var encryMethod01 = "WEP";
+ var encryMethod02 = "WPA[^0-9]*TKIP.*";
+ var encryMethod03 = "WPA[^0-9]*AES.*";
+ var encryMethod05 = "WPA2.*TKIP.*";
+ var encryMethod04 = "WPA2.*AES.*";
+ var condition = wifiSecurity.match(encryMethod00);
+ if(condition != null)
+ {
+  document.wlanSetup.WifiSecurity.value = "0";
+  return true;
+ }
+ var condition = wifiSecurity.match(encryMethod01);
+ if(condition != null)
+ {
+  document.wlanSetup.WifiSecurity.value = "1";
+  return true;
+ }
+ var condition = wifiSecurity.match(encryMethod02);
+ if(condition != null)
+ {
+  document.wlanSetup.WifiSecurity.value = "2";
+  return true;
+ }
+ var condition = wifiSecurity.match(encryMethod03);
+ if(condition != null)
+ {
+  document.wlanSetup.WifiSecurity.value = "3";
+  return true;
+ }
+ var condition = wifiSecurity.match(encryMethod04);
+ if(condition != null)
+ {
+  document.wlanSetup.WifiSecurity.value = "4";
+  return true;
+ }
+ var condition = wifiSecurity.match(encryMethod05);
+ if(condition != null)
+ {
+  document.wlanSetup.WifiSecurity.value = "5";
+  return true;
+ }
+ return true;
+}
+</SCRIPT>
+</head>
+<body>
+<blockquote>
+<script language="JavaScript">
+ TabHeader="Wireless";
+ SideItem="Wireless Repeater";
+ HelpItem="wlrepeater";
+</script>
+<script type='text/javascript'>
+ mainTableStart();
+ logo();
+ TopNav();
+ ThirdRowStart();
+ Write_Item_Images();
+ mainBodyStart();
+</script>
+<form action="form2RepeaterSetup.cgi" method=POST name="wlanSetup">
+ <table id=box_header border=0 cellSpacing=0>
+  <tr>
+   <td class=topheader>
+    Wireless Repeater
+   </td>
+  </tr>
+  <tr>
+   <td class=content>
+    <p>This page is used to configure the parameters for wireless repeater. </p>
+    <p>Step 1: click 'Site Survey'. Sites surveyed will be displayed in the list below.Select one item, and click 'Next'. </p>
+   </td>
+  </tr>
+ </table>
+ <table id=body_header border=0 cellSpacing=0>
+  <tr>
+   <td class=topheader>Wireless Repeater Setup
+   </td>
+  </tr>
+  <tr>
+   <td class=content>
+    <table id="basicSetup" class=formarea border="0" cellpadding="0" cellspacing="0" width=100% style="display:none">
+     <tr>
+     <td align=right><input type="checkbox" name="wlanDisabled"
+<VWS_SCREEN (char*) webShowWlanDISABLED[];>
+></td>
+     <td class=form_label_enabled>&nbsp;&nbsp;Disable Wireless
+          </td>
+     </tr>
+    </table>
+    <br>
+    <table class=formarea border="0" cellpadding="0" cellspacing="0" width=100%>
+     <td align=right><input type="checkbox" name="RepeaterMode"
+<VWS_SCREEN (char*) webShowWlanRepeaterMode[];>
+ONCLICK=clickUpdateRepeater()></td>
+     <td class=form_label_enabled>&nbsp;&nbsp;Repeater Enabled(<font style="color:red">DHCP mode will be set to 'none' if the repeater is enabled.</font>)</td>
+     </tr>
+     <tr>
+     <td class=form_label_40>SSID of AP</td>
+     <td>
+     <input type=text name="RepeaterSSID" size="25" maxlength="32"
+<VWS_SCREEN (char*) webShowWlanRepeaterSSID[];>
+>
+    <input type=hidden name='WifiSecurity' value=''></td>
+     </tr>
+     <tr>
+     <td class=form_label_40></td>
+     <td>
+     <input type="button" value="Site Survey" name="scanUplinkAp" onClick="return onClickScanUplinkAp()">
+     </td>
+     <td style="display:none">
+     <input type=text name="startScanUplinkAp"
+<VWS_SCREEN (char*) webShowWlanRepeaterScanState[];>
+></td>
+     </tr>
+    </table>
+   </td>
+  </tr>
+  <tr>
+   <td class=content align=center
+<VWS_SCREEN (char*) webShowWlanRepeaterDisplay[];>
+>
+   <table class=formlisting border=0>
+    <tr class=form_label_row>
+     <td class=form_label_col>#</td>
+     <td class=form_label_col>SSID</td>
+     <td class=form_label_col>MAC Address</td>
+     <td class=form_label_col>Channel</td>
+     <td class=form_label_col>Signal</td>
+     <td class=form_label_col>Security</td>
+     <td class=form_label_col>Select</td>
+    </tr>
+    <VWS_SCREEN (char*) webShowWlanSSList[];>
+   </table>
+   <p align=left><font color="red"> Click 'Next' to Continue repeater settings </font></p>
+   <input type="button" value="Next" name="scanUplinkApNext" onClick="return onClickScanUplinkApNext()">
+   </td>
+  </tr>
+ </table>
+ <p align=center>
+ <input type="submit" value="Apply" name="save" onClick="return saveChanges()">&nbsp;&nbsp;
+ </p>
+ <INPUT TYPE="hidden" NAME="submit.htm?wlrepeater.htm" VALUE=<VWS_FUNCTION (void*)SendKeyCSRF();>>
+ <script>
+ updateRepeater();
+ </script>
+ </form>
+<script type='text/javascript'>
+ mainBodyEnd();
+ ThirdRowEnd();
+ Footer()
+ mainTableEnd()
+</script>
+</blockquote>
+</body>
+</html>
+
+

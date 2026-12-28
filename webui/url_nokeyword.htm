@@ -1,0 +1,118 @@
+<VWS_FUNCTION (void*)SendWebMetaStr();>
+<VWS_FUNCTION (void*)SendWebCssStr();>
+<title>Routing Configuration </title>
+<SCRIPT>
+function checkUrlKeywordChar(str)
+{
+ var patrn=/^[a-zA-Z0-9-.]+$/;
+ if (!patrn.exec(str)) return false ;
+ return true;
+}
+function addClick()
+{
+ if(!checkUrlKeywordChar(document.url.urlFQDN.value))
+ {
+  alert("Invalid keyword value!");
+  document.url.urlFQDN.focus();
+  return false;
+ }
+ var y=document.url.urlFQDN.value;
+ document.url.urlFQDN.value=y.toLowerCase();
+ return true;
+}
+</SCRIPT>
+<link href="stylemain.css" rel="stylesheet" type="text/css">
+</head>
+<body>
+<blockquote>
+<script language="JavaScript">
+ TabHeader="Advanced";
+ SideItem="URL Block";
+ HelpItem="Url";
+</script>
+<script type='text/javascript'>
+ mainTableStart();
+ logo();
+ TopNav();
+ ThirdRowStart();
+ Write_Item_Images();
+ mainBodyStart();
+</script>
+<table id="box_header" border=0 cellSpacing=0>
+ <tr>
+  <td class="topheader">URL Blocking Configuration</td>
+ </tr>
+ <tr>
+  <td class="content">
+   <p>This page is used to configure the filtered keyword. Here you can add/delete filtered keyword.</p>
+  </td>
+ </tr>
+</table>
+<form action="form2url.cgi" method=POST name="url">
+<table id="body_header" border="0" cellSpacing="0">
+ <tr>
+  <td class="topheader">URL Blocking Capability</td>
+ </tr>
+ <tr>
+  <td class="content" align="left">
+   <table class="formarea" border="0" cellpadding="0" cellspacing="0" width="500">
+    <tr>
+     <td class="form_label_left">URL Blocking Capability:</td>
+     <td class="form_label_right">
+     <input type="radio" value="0" name="urlcap" >Disable&nbsp;&nbsp;<input type="radio" value="1" name="urlcap" >Enable
+                    </td>
+    </tr>
+   </table>
+  </td>
+ </tr>
+</table>
+<br>
+<p align=center>
+<input type="submit" value="Apply Changes" >&nbsp;&nbsp;
+</p>
+<br>
+<table id="body_header" border="0" cellspacing="0">
+ <tr>
+     <td class="topheader">Keywords</td>
+    </tr>
+    <tr>
+     <td class="content" align="left">
+   <table class="formarea" border="0" cellpadding="0" cellspacing="0">
+    <tr>
+     <td class="form_label_left">Keyword:</td>
+     <td class="form_label_right">
+      <input type="text" name="urlFQDN" size="32" maxlength="32">
+     </td>
+    </tr>
+   </table>
+   <br>
+   <p align=center>
+   <input type="submit" value="AddKeyword" name="addFQDN" onClick="return addClick()">&nbsp;&nbsp;
+   <input type="submit" value="Delete Selected Keyword" name="delFQDN">&nbsp;&nbsp;
+   </p>
+   <br>
+   <br>
+   <font size="2"><b>URL Blocking Table</b></font><br>
+   <table class="formlisting" border="0" cellpadding="0" cellspacing="0" width="500">
+
+    <VWS_FUNCTION (void*)showURLTable();>
+   </table>
+        </td>
+    </tr>
+</table>
+<input type="hidden" NAME="submit.htm?url_nokeyword.htm" value=<VWS_FUNCTION (void*)SendKeyCSRF();>>
+<script>
+<VWS_FUNCTION (void*)urlinitpage();>
+</script>
+</form>
+<script type='text/javascript'>
+ mainBodyEnd();
+ ThirdRowEnd();
+ Footer()
+ mainTableEnd()
+</script>
+</blockquote>
+</body>
+</html>
+
+

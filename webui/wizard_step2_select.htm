@@ -1,0 +1,129 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta HTTP-EQUIV="Pragma" CONTENT="no-cache">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<script type="text/javascript" src="util.js"></script>
+<script type="text/javascript" src="share.js"></script>
+<link rel="stylesheet" type="text/css" href="stylemain.css">
+<title>
+ Wireless Router
+</title>
+<script>
+<VWS_FUNCTION (void*)WebShowModemName();>
+<VWS_FUNCTION (void*)WebShowHardwareVer();>
+<VWS_FUNCTION (void*)WebShowFirmwareVer();>
+</script>
+</head>
+<body>
+<div class="login">
+<table class="productInfo" border="0" cellpadding="0" cellspacing="0" width="100%">
+ <tr>
+  <td align="left" height="30" bgcolor="#404343" colspan="1">&nbsp;&nbsp;&nbsp;&nbsp;Product Page:
+<script>
+  document.write(ModemVer);
+</script>
+  </td>
+  <td align="right" height="30" bgcolor="#404343" colspan="2">Hardware version:
+<script>
+  document.write(HardwareVer);
+</script>
+&nbsp;&nbsp;&nbsp;&nbsp;Firmware Version:
+<script>
+  document.write(FirmwareVer);
+</script>
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  </td>
+ </tr>
+</table>
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+ <tr background="head_02.gif">
+  <td align="left"><a href="http://www.dlink.com.tw/" target="_blank"><img src="head_01.gif" border="0"></a></td>
+  <td background="head_02.gif" width="600"></td>
+  <td align="right"><img src="head_03.gif"></td>
+ </tr>
+</table>
+<br>
+<br>
+<br>
+<form action="form2WizardStep2.cgi" method=POST name="form2WizardStep2">
+<table width="502" cellspacing="0" cellpadding="0" border="0" align="center" class="setting_table">
+ <tbody>
+  <tr>
+   <td width="500" valign="middle" align="left" class="wizard_title">
+    &nbsp&nbspEasy Setup - WAN Connection Type
+   </td>
+  </tr>
+  <tr>
+   <td colspan="2">
+    <table width="502" cellspacing="0" cellpadding="0" border="0">
+     <tbody>
+      <tr>
+       <td width="500">
+        <br>
+        <table width="430" align="center" cellspacing="0" cellpadding="0" border="0"
+        class="space">
+         <tbody>
+          <tr>
+           <td>
+            The Easy Setup supports three popular types of connection. To make sure the connection type your ISP provides, please refer to the ISP.
+           </td>
+          </tr>
+         </tbody>
+        </table>
+        <table width="430" align="center" cellspacing="0" cellpadding="0" border="0"
+        class="space">
+         <tbody>
+          <tr>
+           <td class="clk">
+            <input type="radio" value="2" name="wizardstep2_wantype" >
+            PPPoE - Usually for ADSL Modem and you will need a PPPoE username and password from your ISP.
+           </td>
+          </tr>
+          <tr>
+           <td class="clk">
+            <input type="radio" value="1" name="wizardstep2_wantype" checked>
+            Dynamic IP - Usually for Cable Modem and the router will automatically obtain an IP address from the DHCP server.
+           </td>
+          </tr>
+          <tr>
+           <td class="clk">
+            <input type="radio" value="0" name="wizardstep2_wantype">
+            Static IP - This type of connection uses a permanent, fixed (static) IP address that your ISP assigned.
+           </td>
+          </tr>
+         </tbody>
+        </table>
+        <br>
+       </td>
+      </tr>
+      <tr>
+       <td height="30" align="right" class="wizard_tail">
+        &nbsp;
+        <input type="submit" name="wizardstep2_back" value="Back">
+        &nbsp;
+        <input type="submit" name="wizardstep2_next" value="Next">
+        &nbsp;
+        <input type="hidden" name="submit.htm?wizard_step2_select.htm" value=<VWS_FUNCTION (void*)SendKeyCSRF();>>
+       </td>
+      </tr>
+     </tbody>
+    </table>
+   </td>
+  </tr>
+ </tbody>
+</table>
+</form>
+<br>
+<br>
+<br>
+<div class="loginBottom">
+</div>
+<div class="copywright">
+<VWS_FUNCTION (void*)WebShowCopyright();>
+</div>
+</div>
+</body>
+</html>
+
+

@@ -1,0 +1,883 @@
+<VWS_FUNCTION (void*)SendWebMetaStr();>
+<VWS_FUNCTION (void*)SendWebCssStr();>
+<title>WLAN Basic Settings</title>
+<style>
+.on {display:on}
+.off {display:none}
+</style>
+<SCRIPT>
+<VWS_FUNCTION (void*)webGetLanIpMask();>
+
+
+
+var PreambleValue=0;
+<VWS_FUNCTION (void*)webGetPreambleValue();>
+
+var regDomain, defaultChan, lastBand=0, lastMode=0, WiFiTest=0;
+
+var regDomainList = new Array();
+
+<VWS_FUNCTION (void*)webGetWepKeys();>
+
+ function isValidWPAPasswd(str)
+{
+
+ var patrn=/^[a-zA-Z0-9!#$%&()*+,-./:;=?@[\]^_`{|}~<>]{1}[a-zA-Z0-9!#$%&()*+,-./:;=?@[\]^_`{|}~<>\x20]{6,62}[a-zA-Z0-9!#$%&()*+,-./:;=?@[\]^_`{|}~<>]{1}$/;
+ if (!patrn.exec(str)) return false ;
+
+ if(str.indexOf("  ") != -1)
+  return false;
+
+ return true;
+}
+
+function validateWepKey(idx, str)
+{
+ if (document.wlanBasicSetup.defaultTxKeyId[idx].checked ==true && str.length==0) {
+  idx++;
+  alert('The encryption key you selected \'Key '+ idx + '\'cannot be blank.');
+  return 0;
+ }
+ if (str.length ==0)
+  return 1;
+
+ var keylen;
+ if(document.wlanBasicSetup.length.selectedIndex == 0){
+
+  if ( str.length == 5) {
+
+   document.wlanBasicSetup.format.value = 1;
+   keylen = 5;
+  }else if ( str.length == 10) {
+
+   document.wlanBasicSetup.format.value = 2;
+   keylen = 10;
+  }else {
+   idx++;
+   alert('Invalid length of \'Key '+ idx + '\' value. It should be 5 characters or 10 Hex number.');
+   return 0;
+  }
+ }else{
+
+  if ( str.length == 13) {
+
+   document.wlanBasicSetup.format.value = 1;
+   keylen = 13;
+  }else if ( str.length == 26) {
+
+   document.wlanBasicSetup.format.value = 2;
+   keylen = 26;
+  }else {
+   idx++;
+   alert('Invalid length of \'Key '+ idx + '\' value. It should be 13 characters or 26 Hex number.');
+   return 0;
+  }
+ }
+
+ if ( str == "*****" ||
+  str == "**********" ||
+  str == "*************" ||
+  str == "**************************" )
+  return 1;
+
+ if (document.wlanBasicSetup.format.value == 1)
+ {
+
+  var patrn=/^[a-zA-Z0-9!#$%&()*+,-./:;=@[\]^_`{|}~<>]{1}[a-zA-Z0-9!#$%&()*+,-./:;=@[\]^_`{|}~<>\x20]*[a-zA-Z0-9!#$%&()*+,-./:;=@[\]^_`{|}~<>]{1}$/;
+
+  if (!patrn.exec(str)) {
+   alert('Invalid characters.Some special characters \\\'"? are not allowd. ');
+   return 0 ;
+  }
+  if(str.indexOf("  ",0)!=-1)
+  {
+   alert("There should not be more than one consecutive space in the key!");
+   return 0;
+  }
+
+  return 1;
+ }
+
+ for (var i=0; i<str.length; i++) {
+  if ( (str.charAt(i) >= '0' && str.charAt(i) <= '9') ||
+   (str.charAt(i) >= 'a' && str.charAt(i) <= 'f') ||
+   (str.charAt(i) >= 'A' && str.charAt(i) <= 'F') )
+   continue;
+
+  alert("Invalid key value. It should be in hex number (0-9 or a-f).");
+  return 0;
+ }
+
+ return 1;
+}
+
+function saveChanges()
+{
+ if(document.wlanBasicSetup.hiddenSSID.checked == false){
+  if (confirm("If broadcast SSID is disabled, the WPS would be disabled.\nDo you sure?") == 0){
+   return false;
+  }
+ }
+
+ if(!checkSpecialChar(document.wlanBasicSetup.ssid.value,1)){
+  alert('Invalid SSID. Some special characters are not allowd.');
+  document.wlanBasicSetup.ssid.focus();
+  return false;
+ }
+
+ var band;
+ if (document.wlanBasicSetup.band.selectedIndex == 0)
+  band = 1;
+ else if (document.wlanBasicSetup.band.selectedIndex == 1)
+  band = 2;
+ else if (document.wlanBasicSetup.band.selectedIndex == 2)
+  band = 3;
+ else if (document.wlanBasicSetup.band.value == 7)
+  band = 8;
+ else if (document.wlanBasicSetup.band.value == 9)
+  band = 10;
+ else if (document.wlanBasicSetup.band.value == 10)
+  band = 11;
+ else
+  band = 4;
+
+ basicRate=0;
+ operRate=0;
+ if (band & 1) {
+  basicRate|=0xf;
+  operRate|=0xf;
+ }
+ if ( (band & 2) || (band & 4) ) {
+  operRate|=0xff0;
+  if (!(band & 1)) {
+   if (WiFiTest)
+    basicRate=0x15f;
+   else
+    basicRate=0x1f0;
+  }
+ }
+ if (band & 8) {
+  if (!(band & 3))
+   operRate|=0xfff;
+  if (band & 1)
+   basicRate=0xf;
+  else if (band & 2)
+   basicRate=0x1f0;
+  else
+   basicRate=0xf;
+ }
+ operRate|=basicRate;
+
+ document.wlanBasicSetup.basicrates.value = basicRate;
+ document.wlanBasicSetup.operrates.value = operRate;
+
+
+
+ if(document.wlanBasicSetup.checkWPS2.value == 1){
+  if(document.wlanBasicSetup.method.selectedIndex != document.wlanBasicSetup.method_cur.value){
+   if (document.wlanBasicSetup.method.selectedIndex == 1){
+    if (confirm("If the security is WEP, the WPS would be disabled.\nDo you sure?") == 0){
+     return false;
+    }
+   }else if (document.wlanBasicSetup.method.selectedIndex == 2){
+    if (confirm("If the security is WPA-TKIP, the WPS would be disabled.\nDo you sure?") == 0){
+     return false;
+    }
+   }
+  }
+ }
+ if (document.wlanBasicSetup.method.selectedIndex>=2)
+ {
+  var str = document.wlanBasicSetup.pskValue.value;
+  if (str.length != 64)
+  {
+   if (str.length < 8)
+   {
+    alert('Pre-Shared Key value should be set at least 8 characters.');
+    document.wlanBasicSetup.pskValue.focus();
+    return false;
+   }
+   if (str.length > 63)
+   {
+    alert('Pre-Shared Key value should be less than 63 characters.');
+    document.wlanBasicSetup.pskValue.focus();
+    return false;
+   }
+   if(!isValidWPAPasswd(str))
+   {
+    alert('Pre-Shared Key value has illegal characters.Some special characters \\\'" are not allowd. ');
+    return false;
+   }
+   document.wlanBasicSetup.pskFormat.value=0;
+  }
+  else
+  {
+   for (var i=0; i<str.length; i++)
+   {
+    if ( (str.charAt(i) >= '0' && str.charAt(i) <= '9') ||
+     (str.charAt(i) >= 'a' && str.charAt(i) <= 'f') ||
+     (str.charAt(i) >= 'A' && str.charAt(i) <= 'F') )
+     continue;
+    alert("Invalid Pre-Shared Key value. It should be in hex number (0-9 or a-f).");
+    document.wlanBasicSetup.pskValue.focus();
+    return false;
+   }
+   document.wlanBasicSetup.pskFormat.value=1;
+  }
+ }
+ if (document.wlanBasicSetup.method.selectedIndex ==1)
+ {
+  if ( document.wlanBasicSetup.defaultTxKeyId[0].checked ==true){
+   if(validateWepKey(0,document.wlanBasicSetup.key1.value)==0) {
+    document.wlanBasicSetup.key1.focus();
+    return false;
+   }
+  }
+  if ( document.wlanBasicSetup.defaultTxKeyId[1].checked ==true){
+   if (validateWepKey(1,document.wlanBasicSetup.key2.value)==0) {
+    document.wlanBasicSetup.key2.focus();
+    return false;
+   }
+  }
+  if ( document.wlanBasicSetup.defaultTxKeyId[2].checked ==true){
+   if (validateWepKey(2,document.wlanBasicSetup.key3.value)==0) {
+    document.wlanBasicSetup.key3.focus();
+    return false;
+   }
+  }
+  if ( document.wlanBasicSetup.defaultTxKeyId[3].checked ==true){
+   if (validateWepKey(3,document.wlanBasicSetup.key4.value)==0) {
+    document.wlanBasicSetup.key4.focus();
+    return false;
+   }
+  }
+ }
+ return true;
+}
+function updateTxRate()
+{
+ <VWS_SCREEN (char*) webShowWlanAdvanInit1[];>
+ if (document.wlanBasicSetup.band.selectedIndex == 0)
+  band = 1;
+ else if (document.wlanBasicSetup.band.selectedIndex == 1)
+  band = 2;
+ else if (document.wlanBasicSetup.band.selectedIndex == 2)
+  band = 3;
+ else if (document.wlanBasicSetup.band.value == 7)
+  band = 8;
+ else if (document.wlanBasicSetup.band.value == 9)
+  band = 10;
+ else if (document.wlanBasicSetup.band.value == 10)
+  band = 11;
+ else
+  band = 4;
+ var txRateOption = document.wlanBasicSetup.txRate;
+ txRateOption.options.length = 0;
+ var rate_name;
+ rate_mask = [15,1,1,1,1,2,2,2,2,2,2,2,2,4,4,4,4,4,4,4,4,8,8,8,8,8,8,8,8];
+ rate_name_s_40 =["Auto","1M","2M","5.5M","11M","6M","9M","12M","18M","24M","36M","48M","54M", "15M","30M","45M","60M","90M","120M","135M","150M","30M","60M","90M","120M","180M","240M","270M","300M"];
+ rate_name_l_40 =["Auto","1M","2M","5.5M","11M","6M","9M","12M","18M","24M","36M","48M","54M", "13.5M","27M","40.5M","54M","81M","108M","121.5M","135M","27M","54M","81M","108M","162M","216M","243M","270M"];
+ rate_name_s_20 =["Auto","1M","2M","5.5M","11M","6M","9M","12M","18M","24M","36M","48M","54M", "7.2M","14.4M","21.7M","28.9M","43.3M","57.8M","65M","72.2M","14.4M","28.9M","43.3M","57.8M","86.7M","115.6M","130M","144.4M"];
+ rate_name_l_20 =["Auto","1M","2M","5.5M","11M","6M","9M","12M","18M","24M","36M","48M","54M", "6.5M","13M","19.5M","26M","39M","52M","58.5M","65M","13M","26M","39M","52M","78M","104M","117M","130M"];
+ rate_option_enable=[1,0,0,0,1,0,0,0,0,0,0,0,1, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1];
+ mask=0;
+ if(PreambleValue == '0' && document.wlanBasicSetup.chanwid.selectedIndex == 1)
+ {
+  rate_name = rate_name_s_40;
+ }
+ else if(PreambleValue == '1' && document.wlanBasicSetup.chanwid.selectedIndex == 1)
+ {
+  rate_name = rate_name_l_40;
+ }
+ else if(PreambleValue == '0' && document.wlanBasicSetup.chanwid.selectedIndex == 0)
+ {
+  rate_name = rate_name_s_20;
+ }
+ else if(PreambleValue == '1' && document.wlanBasicSetup.chanwid.selectedIndex == 0)
+ {
+  rate_name = rate_name_l_20;
+ }
+ if (auto)
+  txrate=0;
+ if (band & 1)
+  mask |= 1;
+ if ((band&2) || (band&4))
+  mask |= 2;
+ if (band & 8) {
+  if (rf_num == 2)
+   mask |= 12;
+  else
+   mask |= 4;
+ }
+ defidx=0;
+ var optionindex=0;
+ for (idx=0, i=0; i<=28; i++) {
+  if (rate_mask[i] & mask) {
+   if (i == 0)
+    rate = 0;
+   else
+    rate = (1 << (i-1));
+   if (txrate == rate)
+   {
+    defidx = optionindex;
+   }
+   if(rate_option_enable[i])
+   {
+    txRateOption.options.add(new Option(rate_name[i], i));
+    optionindex++;
+   }
+   idx++;
+  }
+ }
+ document.wlanBasicSetup.txRate.selectedIndex=defidx;
+}
+function updateIputState()
+{
+ if (document.wlanBasicSetup.band.selectedIndex == 0||
+  document.wlanBasicSetup.band.selectedIndex == 1||
+  document.wlanBasicSetup.band.selectedIndex == 2){
+  document.wlanBasicSetup.chanwid.selectedIndex = 0;
+  disableTextField(document.wlanBasicSetup.chanwid);
+ }
+ else if (document.wlanBasicSetup.band.selectedIndex == 3||
+  document.wlanBasicSetup.band.selectedIndex == 4||
+  document.wlanBasicSetup.band.selectedIndex == 5){
+  enableTextField(document.wlanBasicSetup.chanwid);
+ }
+ updateTxRate();
+ updateChan_channebound();
+ checkState();
+ updateFormat();
+}
+function showChannel5G()
+{
+ document.wlanBasicSetup.chan.length=0;
+ for (idx=0, chan=36; chan<=64; idx++, chan+=4) {
+  if (chan == defaultChan){
+   document.wlanBasicSetup.chan.selectedIndex = idx;
+   document.wlanBasicSetup.chan.options[idx] = new Option(chan, chan, true, false);
+  }else{
+   document.wlanBasicSetup.chan.options[idx] = new Option(chan, chan, false, false);
+  }
+ }
+ document.wlanBasicSetup.chan.length = idx;
+}
+function showChannel2G(bound_40, band)
+{
+ start = 0;
+ end = 0;
+ if (regDomain==1 || regDomain==2) {
+  start = 1;
+  end = 11;
+ }
+ else if (regDomain==3) {
+  if(document.wlanBasicSetup.domain.selectedIndex == 47){
+   start = 3;
+   end = 9;
+  }else{
+   {
+    start = 1;
+    end = 13;
+   }
+  }
+ }
+ else if (regDomain==4) {
+  start = 10;
+  end = 11;
+ }
+ else if (regDomain==5) {
+  start = 10;
+  end = 13;
+ }
+ else if (regDomain==6) {
+  if(band == 0 || band == 2 || band == 10){
+   start = 1;
+   end = 14;
+  }else{
+   start = 1;
+   end = 13;
+  }
+ }
+ else {
+  start = 1;
+  end = 11;
+ }
+ document.wlanBasicSetup.chan.length=0;
+ idx=0;
+ if (0 == defaultChan) {
+  document.wlanBasicSetup.chan.selectedIndex = 0;
+  document.wlanBasicSetup.chan.options[idx] = new Option("Auto", 0, true, true);
+ }else{
+  document.wlanBasicSetup.chan.options[idx] = new Option("Auto", 0, false, false);
+ }
+ idx++;
+ for (chan=start; chan<=end; chan++, idx++) {
+  if (chan == defaultChan){
+   document.wlanBasicSetup.chan.options[idx] = new Option(chan, chan, true, true);
+  }else{
+   document.wlanBasicSetup.chan.options[idx] = new Option(chan, chan, false, false);
+  }
+  document.wlanBasicSetup.chan.selectedIndex = defaultChan;
+ }
+ document.wlanBasicSetup.chan.length = idx;
+}
+function updateChan()
+{
+ var idx_value= document.wlanBasicSetup.band.selectedIndex;
+ var band_value= document.wlanBasicSetup.band.options[idx_value].value;
+     currentBand = 1;
+ if(band_value==9 || band_value==10 || band_value==7){
+  updateChan_channebound();
+ }
+ else {
+  if (lastBand != currentBand) {
+     lastBand = currentBand;
+     if (currentBand == 2)
+    showChannel5G();
+     else
+    showChannel2G(0, band_value);
+  }
+  else {
+   {
+    showChannel2G(0, band_value);
+   }
+  }
+ }
+ lastMode = band_value;
+ if (document.wlanBasicSetup.band.selectedIndex == 0||
+  document.wlanBasicSetup.band.selectedIndex == 1||
+  document.wlanBasicSetup.band.selectedIndex == 2){
+   document.wlanBasicSetup.chanwid.selectedIndex = 0;
+   disableTextField(document.wlanBasicSetup.chanwid);
+ }
+ else if (document.wlanBasicSetup.band.selectedIndex == 3||
+  document.wlanBasicSetup.band.selectedIndex == 4||
+  document.wlanBasicSetup.band.selectedIndex == 5){
+   document.wlanBasicSetup.chanwid.selectedIndex = 1;
+   enableTextField(document.wlanBasicSetup.chanwid);
+ }
+   updateTxRate();
+}
+function updateChan_channebound()
+{
+ var idx_value= document.wlanBasicSetup.band.selectedIndex;
+ var band_value= document.wlanBasicSetup.band.options[idx_value].value;
+ var bound = document.wlanBasicSetup.chanwid.selectedIndex;
+ var adjust_chan;
+ currentBand = 1;
+ if(band_value==9 || band_value==10 || band_value ==7){
+  if(bound ==0)
+   adjust_chan=0;
+  if(bound ==1)
+   adjust_chan=1;
+ }else
+  adjust_chan=0;
+   if (currentBand == 1)
+  showChannel2G(adjust_chan, band_value);
+   if(lastMode == 0)
+    lastMode = band_value;
+ updateTxRate();
+}
+function updateChanWidth()
+{
+   updateChan_channebound();
+}
+function updateRegChan()
+{
+ regDomain = regDomainList[document.wlanBasicSetup.domain.selectedIndex];
+ updateChan();
+}
+function WepKeyChange()
+{
+ for (var i=1; i<=4; i++)
+ {
+  var radiogroup = document.wlanBasicSetup.defaultTxKeyId;
+  var keyfiled = document.getElementById('key'+i);
+  if(radiogroup[i-1].checked==true){
+   enableTextField(keyfiled);
+  }else{
+   disableTextField(keyfiled);
+  }
+ }
+}
+function checkState()
+{
+ var obj_method = document.wlanBasicSetup.method;
+ var key_value = obj_method.options[obj_method.selectedIndex].value;
+ document.getElementById('optionforwep').style.display = (document.wlanBasicSetup.method.selectedIndex==1)? '':'none';
+ WepKeyChange();
+ document.getElementById('optionforwpa').style.display = (document.wlanBasicSetup.method.selectedIndex>=2)? '':'none';
+ document.getElementById('wpainfo1').style.display = 'none';
+ document.getElementById('wpainfo2').style.display = 'none';
+ document.getElementById('wpainfo3').style.display = 'none';
+ if(key_value == 2 || key_value==3)
+  document.getElementById('wpainfo1').style.display="";
+ else if(key_value==4 || key_value==5)
+  document.getElementById('wpainfo2').style.display="";
+ else if(key_value==6)
+  document.getElementById('wpainfo3').style.display="";
+}
+function lengthClick()
+{
+ if (document.wlanBasicSetup.length.selectedIndex==0){
+  var keysize = 10;
+  for (var i=1; i<=4; i++)
+  {
+   document.getElementById('key'+i).size =keysize + 2 ;
+   if (document.getElementById('key'+i).value.length>10)
+    document.getElementById('key'+i).value = document.getElementById('key'+i).value.substring(0,10);
+   document.getElementById('key'+i).maxLength=10;
+  }
+ }else if (document.wlanBasicSetup.length.selectedIndex==1){
+  var keysize = 26;
+  for (var i=1; i<=4; i++)
+  {
+   document.getElementById('key'+i).size =keysize + 8 ;
+   if (document.getElementById('key'+i).value.length>26)
+    document.getElementById('key'+i).value = document.getElementById('key'+i).value.substring(0,26);
+   document.getElementById('key'+i).maxLength=26;
+  }
+ }
+ updateFormat();
+}
+function updateFormat()
+{
+ if (document.wlanBasicSetup.length.selectedIndex == 0) {
+  document.wlanBasicSetup.format.options[0].text = 'ASCII (5 characters)';
+  document.wlanBasicSetup.format.options[1].text = 'Hex (10 characters)';
+ }
+ else {
+  document.wlanBasicSetup.format.options[0].text = 'ASCII (13 characters)';
+  document.wlanBasicSetup.format.options[1].text = 'Hex (26 characters)';
+ }
+ setDefaultKeyValue();
+}
+function setDefaultKeyValue()
+{
+ var idx = 0;
+ if (document.wlanBasicSetup.length.selectedIndex == 0) {
+  document.wlanBasicSetup.key1.maxLength = 10;
+  document.wlanBasicSetup.key2.maxLength = 10;
+  document.wlanBasicSetup.key3.maxLength = 10;
+  document.wlanBasicSetup.key4.maxLength = 10;
+  document.wlanBasicSetup.key1.value = wepkeys64_key1[idx];
+  document.wlanBasicSetup.key2.value = wepkeys64_key2[idx];
+  document.wlanBasicSetup.key3.value = wepkeys64_key3[idx];
+  document.wlanBasicSetup.key4.value = wepkeys64_key4[idx];
+ }
+   else {
+  document.wlanBasicSetup.key1.maxLength = 26;
+  document.wlanBasicSetup.key2.maxLength = 26;
+  document.wlanBasicSetup.key3.maxLength = 26;
+  document.wlanBasicSetup.key4.maxLength = 26;
+  document.wlanBasicSetup.key1.value = wepkeys128_key1[idx];
+  document.wlanBasicSetup.key2.value = wepkeys128_key2[idx];
+  document.wlanBasicSetup.key3.value = wepkeys128_key3[idx];
+  document.wlanBasicSetup.key4.value = wepkeys128_key4[idx];
+   }
+}
+function resetClick()
+{
+ document.getElementById('optionforwep').style.display = (document.wlanBasicSetup.method_cur.value==1)? '':'none';
+ WepKeyChange();
+ document.getElementById('optionforwpa').style.display = (document.wlanBasicSetup.method_cur.value>=2)? '':'none';
+ document.getElementById('wpainfo1').style.display=(document.wlanBasicSetup.method_cur.value)==2? '':'none';
+ document.getElementById('wpainfo2').style.display=(document.wlanBasicSetup.method_cur.value)==4? '':'none';
+ document.getElementById('wpainfo3').style.display=(document.wlanBasicSetup.method_cur.value)==6? '':'none';
+}
+function jsRemoveItemFromSelect()
+{
+ var objSelect = document.getElementById('methodSel');
+    for(var i=0;i<objSelect.options.length;i++)
+   {
+       if(objSelect.options[i].value == "3" || objSelect.options[i].value == "5")
+       {
+            objSelect.options.remove(i);
+       }
+   }
+}
+</SCRIPT>
+</head>
+<body>
+<blockquote>
+<script language="JavaScript">
+ TabHeader="Wireless";
+ SideItem="Wireless Basics";
+ HelpItem="wlanbasic";
+</script>
+<script type='text/javascript'>
+ mainTableStart();
+ logo();
+ TopNav();
+ ThirdRowStart();
+ Write_Item_Images();
+ mainBodyStart();
+</script>
+<form action="form2WlanBasicSetup.cgi" method=POST name="wlanBasicSetup">
+ <table id=box_header border=0 cellSpacing=0>
+  <tr>
+   <td class=topheader>
+    Wireless Basics
+   </td>
+  </tr>
+  <tr>
+   <td class=content>
+    <p>
+    This page is used to configure the parameters for wireless LAN clients which may connect to your Access Point. Here you may change wireless encryption settings as well as wireless network parameters.
+    </p>
+   </td>
+  </tr>
+ </table>
+ <table id=body_header border=0 cellSpacing=0 style="display:none">
+  <tr>
+   <td class=topheader>Region Selection
+   </td>
+  </tr>
+  <tr>
+   <td class=content>
+    <table class=formarea border="0" cellpadding="0" cellspacing="0" width=100%>
+     <tr>
+     <td class=form_label_35>Region:</td>
+     <td><select size="1" name="domain" onChange="updateRegChan()">
+         <VWS_SCREEN (char*) webShowWlanCountryDomainList[];>
+         </select>
+     </td>
+     </tr>
+    </table>
+   </td>
+  </tr>
+ </table>
+ <table id=body_header border=0 cellSpacing=0>
+  <tr>
+   <td class=topheader>Wireless Network
+   </td>
+  </tr>
+  <tr>
+   <td class=content>
+    <table id="basicSetup" class=formarea border="0" cellpadding="0" cellspacing="0" width=100%>
+     <tr>
+      <td class=form_label_35>Enable SSID Broadcast:</td>
+      <td>
+       <input type="checkbox" name="hiddenSSID"
+       <VWS_SCREEN (char*) webShowWlanHiddenSSID[];>
+       >
+      </td>
+     </tr>
+     <tr>
+      <td class=form_label_35>Enable Wireless Isolation:</td>
+      <td>
+       <input type="checkbox" name="block"
+       <VWS_SCREEN (char*) webShowWlanBlock[];>
+       >
+      </td>
+     </tr>
+     <tr>
+      <td class=form_label_35>Name(SSID) :</td>
+      <td>
+       <input type=text name=ssid size="25" maxlength="32"
+        <VWS_FUNCTION (void*)webShowWlanSSIDStatus();>
+             <VWS_SCREEN (char*) webShowWlanSSID[];>
+             >
+      </td>
+     </tr>
+     <tr>
+     <td class=form_label_35>Mode :</td>
+     <td><select size=1 name=band onChange="updateChan()">
+      <VWS_SCREEN (char*) webShowWlanBandList[];>
+      </select>
+     </td>
+     </tr>
+     <tr>
+     <td class=form_label_35>Channel:</td>
+     <td><select size="1" name="chan"> </select>
+ <b>&nbsp; &nbsp;Current Channel:</b>
+ <VWS_SCREEN (char*) webShowCurrentChan[];>
+     </td>
+     </tr>
+     <tr>
+     <td class=form_label_35>Band Width :</td>
+     <td><select size="1" name="chanwid" onChange="updateChanWidth()">
+
+      <VWS_SCREEN (char*) webShowWlanChanwidList[];>
+
+      </select>
+     </td>
+     </tr>
+     <tr style="display:none">
+     <td class=form_label_35>Max Transmission Rate :</td>
+     <td><select size="1" name="txRate">
+      </select>
+     </td>
+     </tr>
+     <SCRIPT>
+      <VWS_SCREEN (char*) webShowWlanDomChan[];>
+      updateChan();
+     </SCRIPT>
+    </table>
+   </td>
+  </tr>
+ </table>
+ <table id=body_header border=0 cellSpacing=0 name="secu_method">
+  <tr>
+   <td class=topheader>Security Options
+   </td>
+  </tr>
+  <tr>
+   <td class=content>
+    <table class=formarea border="0" cellpadding="0" cellspacing="0" width=100%>
+     <tr>
+      <input type="hidden" name="method_cur" value=
+        <VWS_SCREEN (char*)webShowWlanMethod[];>
+        >
+      <td class=form_label_35>Security Options :
+      </td>
+      <td><select size="1" id="methodSel" name="method" onChange="checkState()">
+       <VWS_SCREEN (char*) webShowWlanMethodList[];>
+       </select>
+      </td>
+     </tr>
+    </table>
+   </td>
+  </tr>
+ </table>
+ <div id="optionforwep" style="display:none">
+ <table id=body_header border=0 cellSpacing=0>
+  <tr>
+   <td class=topheader>Security Encryption(WEP)</td>
+  </tr>
+  <tr>
+   <td class=content align=center>
+    <table class=formarea border="0" cellpadding="0" cellspacing="0" width=100%>
+     <tr>
+      <td class=form_label_35>Authentication Type:</td>
+      <td>
+       <select size="1" name="authType">
+        
+        <option value=2 >Automatic</option>
+        <option value=1 >Shared Keys</option>
+       </select>
+      </td>
+     </tr>
+     <tr>
+      <td class=form_label_35>Encryption Strength:</td>
+      <td><select size="1" name="length" ONCHANGE=lengthClick()>
+       <option value=1>64 bits</option>
+       <option value=2>128 bits</option>
+       </select>
+      </td>
+     </tr>
+     <tr style="display:none">
+      <td class=form_label_35>Key Format::</td>
+      <td><select size="1" name="format" ONCHANGE=setDefaultKeyValue()>
+       <option value=1>ASCII</option>
+       <option value=2>Hex</option>
+       </select>
+      </td>
+     </tr>
+    </table>
+   </td>
+  </tr>
+ </table>
+ <table id=body_header border=0 cellSpacing=0>
+  <tr>
+   <td class=topheader>Security Encryption(WEP) Key</td>
+  </tr>
+  <tr>
+   <td class=content align=center>
+    <table class=formarea border="0" cellpadding="0" cellspacing="0" width=100%>
+     <tr>
+      <td class=form_label_35>Key 1: </td>
+      <td>
+       <input type="radio" name="defaultTxKeyId" value="1" onclick="WepKeyChange();">
+       <input type="text" name="key1" id="key1" size="26">
+      </td>
+     </tr>
+     <tr>
+      <td class=form_label_35>Key 2: </td>
+      <td>
+       <input type="radio" name="defaultTxKeyId" value="2" onclick="WepKeyChange();">
+       <input type="text" name="key2" id="key2" size="26">
+      </td>
+     </tr>
+     <tr>
+      <td class=form_label_35>Key 3: </td>
+      <td>
+       <input type="radio" name="defaultTxKeyId" value="3" onclick="WepKeyChange();">
+       <input type="text" name="key3" id="key3" size="26">
+      </td>
+     </tr>
+     <tr>
+      <td class=form_label_35>Key 4: </td>
+      <td>
+       <input type="radio" name="defaultTxKeyId" value="4" onclick="WepKeyChange();">
+       <input type="text" name="key4" id="key4" size="26">
+      </td>
+     </tr>
+    </table>
+   </td>
+  </tr>
+ </table>
+ </div>
+ <div id="optionforwpa" style="display:none">
+ <table id=body_header border=0 cellSpacing=0>
+  <tr>
+   <td class=topheader id="wpainfo1" name = "wpainfo1" style="display:none">Security Options(WPA-PSK)
+   </td>
+   <td class=topheader id="wpainfo2" name = "wpainfo2" style="display:none">Security Options(WPA2-PSK)
+   </td>
+   <td class=topheader id="wpainfo3" name = "wpainfo3" style="display:none">Security Options(WPA-PSK+WPA2-PSK)
+   </td>
+  </tr>
+  <tr>
+   <td class=content align=center>
+    <table class=formarea border="0" cellpadding="0" cellspacing="0" width=100%>
+     <tr style="display:none">
+      <td class=form_label_35>Pre-Shared Key Format:</td>
+      <td><select size="1" name="pskFormat">
+       <option value=0 >Passphrase</option>
+       <option value=1 >Hex (64 characters)</option>
+       </select>
+             </td>
+     </tr>
+     <tr id=tr_psk style="">
+      <td class=form_label_35>Pre-Shared Key:</td>
+      <td>
+       <input type="text" name="pskValue" size="32" maxlength="64"
+       <VWS_FUNCTION (void*)webShowWlanPSKStatus();>
+       <VWS_SCREEN (char*) webShowWlanPSK[];>
+       >(8-63 characters or 64 hex digits)
+             </td>
+     </tr>
+    </table>
+   </td>
+  </tr>
+ </table>
+ </div>
+ <p align=center>
+ <VWS_SCREEN (char*) webShowWPS2Check[];>
+ <input type="submit" value="Apply" name="save" onClick="return saveChanges()">&nbsp;&nbsp;
+ <input type="reset" value="Cancel" name="reset" onClick="resetClick()">
+ </p>
+ <input type="hidden" name="basicrates" value=0>
+ <input type="hidden" name="operrates" value=0>
+ <INPUT TYPE="hidden" NAME="submit.htm?wlan_basic.htm" VALUE=<VWS_FUNCTION (void*)SendKeyCSRF();>>
+ <script>
+ <VWS_SCREEN (char*) webShowWlanNewUI_Basic_INIT[];>
+ updateIputState();
+ </script>
+ </form>
+<script type='text/javascript'>
+ mainBodyEnd();
+ ThirdRowEnd();
+ Footer()
+ mainTableEnd()
+</script>
+<script type='text/javascript'>
+ jsRemoveItemFromSelect();
+</script>
+</blockquote>
+</body>
+</html>
+
+

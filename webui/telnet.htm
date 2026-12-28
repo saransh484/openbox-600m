@@ -1,0 +1,82 @@
+<VWS_FUNCTION (void*)SendWebMetaStr();>
+<VWS_FUNCTION (void*)SendWebCssStr();>
+<title>Telnet Configuration </title>
+
+<SCRIPT>
+
+</SCRIPT>
+<link href="stylemain.css" rel="stylesheet" type="text/css">
+</head>
+
+<body>
+<blockquote>
+
+<script language="JavaScript">
+	TabHeader="Advanced";
+	SideItem="Telnet";
+	HelpItem="Telnet";
+</script>
+<script type='text/javascript'>
+	mainTableStart();
+	logo();
+	TopNav();
+	ThirdRowStart();
+	Write_Item_Images();
+	mainBodyStart();
+</script>
+
+<table id="box_header" border=0 cellSpacing=0>
+	<tr>
+		<td class="topheader">Telnet Configuration</td>
+	</tr>
+	<tr>
+		<td class="content">
+			<p>This page is used to configure Telnet. The system acts as a daemon when you enable Telnet.</p>
+		</td>
+	</tr>
+</table>
+
+
+<form action="form2Telnet.cgi" method=POST name="Telnet">
+<table id="body_header" border="0" cellSpacing="0">
+	<tr>
+		<td class="topheader">Telnet Configuration</td>
+	</tr>
+	<tr>
+		<td class="content" align="left">
+			<table class="formarea" border="0" cellpadding="0" cellspacing="0" width="500">
+				<tr>
+					<td class="form_label_left">Telnet:</td>
+					<td class="form_label_right">
+      					<input type="radio" value="0" name="daemon" 
+<VWS_SCREEN (char*)xscrnTelnetIsOFF[];>
+>Disable&nbsp;&nbsp;
+					<input type="radio" value="1" name="daemon" 
+<VWS_SCREEN (char*)xscrnTelnetIsON[];>
+>Enable
+                    </td>
+				</tr>
+			</table>
+		</td>
+	</tr>
+</table>
+<br>
+<p align=center>
+<input type="submit" value="Apply Changes">&nbsp;&nbsp;
+<input type="hidden" value=<VWS_FUNCTION (void*)SendKeyCSRF();> name="submit.htm?Telnet.htm">
+</p>
+</form>
+
+<script type='text/javascript'>
+	mainBodyEnd();
+	ThirdRowEnd();
+	Footer()
+	mainTableEnd()
+</script>
+
+</blockquote>
+</body>
+
+</html>
+
+

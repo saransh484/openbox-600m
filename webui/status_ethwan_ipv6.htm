@@ -1,0 +1,173 @@
+<VWS_FUNCTION (void*)SendWebMetaStr();>
+<VWS_FUNCTION (void*)SendWebCssStr();>
+<meta http-equiv="refresh" content="10">
+<title>Wireless Router IPv6 Status</title>
+<script>
+<VWS_FUNCTION (void*)ipv6ConnType();>
+
+function initFunction()
+{
+	if(ipv6conntype==0){
+		document.getElementById('networkstat').style.display = 'none';
+		document.getElementById('wanaddr').style.display = 'none';
+		document.getElementById('ipv6gw').style.display = 'none';
+		document.getElementById('ipv6dns1').style.display = 'none';
+		document.getElementById('ipv6dns2').style.display = 'none';
+		document.getElementById('pdenable').style.display = 'none';
+		document.getElementById('pdprefix').style.display = 'none';
+		document.getElementById('lanaddr').style.display = 'none';
+	}else{
+		document.getElementById('networkstat').style.display = '';
+		document.getElementById('wanaddr').style.display = '';
+		document.getElementById('ipv6gw').style.display = '';
+		document.getElementById('ipv6dns1').style.display = '';
+		document.getElementById('ipv6dns2').style.display = '';
+		document.getElementById('pdenable').style.display = '';
+		document.getElementById('pdprefix').style.display = '';
+		document.getElementById('lanaddr').style.display = '';
+	}
+}
+</script>
+</head>
+<body>
+<blockquote>
+<script language="JavaScript">
+	TabHeader="Status";
+	SideItem="IPV6";
+	HelpItem="IPV6Status";
+</script>
+<script type='text/javascript'>
+	mainTableStart();
+	logo();
+	TopNav();
+	ThirdRowStart();
+	Write_Item_Images();
+	mainBodyStart();
+</script>
+
+<table id=box_header border=0 cellSpacing=0>
+	<tr>
+		<td class=topheader>IPv6 Network Information</td>
+	</tr>
+	<tr>
+		<td class=content>
+			<p>All of your IPv6 Internet and network connection details are displayed on this page.</p>
+		</td>
+	</tr>
+</table>
+<br>
+
+<table id=body_header border=0 cellSpacing=0>
+	<tr>
+		<td class=topheader>IPv6 Connection Information</td>
+	</tr>
+
+	<tr>
+		<td class=content>
+  
+		<table class=formlisting border=0>
+			<tr class=form_label_row>
+				<td class='form_label_col' width=30%>IPv6 Connection Type</td>
+				<td class='form_label_col'>
+					<VWS_SCREEN (char*) xscrnWanipv6ConnType[];>
+				</td>
+			</tr>
+			<tr class=form_label_row id="networkstat">
+				<td class='form_label_col' width=30%>Network Status</td>
+				<td class='form_label_col'>
+					<VWS_SCREEN (char*) xscrnWanipv6Status[];>
+				</td>
+			</tr>
+			<tr class=form_label_row id="wanaddr">
+				<td class='form_label_col' width=30%>WAN IPv6 Address</td>
+				<td class='form_label_col'>
+					<VWS_SCREEN (char*) xscrnWanipv6Addr[];>
+				</td>
+			</tr>
+			<tr class=form_label_row id="ipv6gw">
+				<td class='form_label_col' width=30%>IPv6 Default Gateway</td>
+				<td class='form_label_col'>
+					<VWS_SCREEN (char*) xscrnWanipv6GW[];>
+				</td>
+			</tr>
+			<tr class=form_label_row id="ipv6dns1">
+				<td class='form_label_col' width=30%>Primary DNS Address</td>
+				<td class='form_label_col'>
+					<VWS_SCREEN (char*) xscrnDns6Server1[];>
+				</td>
+			</tr>
+			<tr class=form_label_row id="ipv6dns2">
+				<td class='form_label_col' width=30%>Seccondary DNS Address</td>
+				<td class='form_label_col'>
+					<VWS_SCREEN (char*) xscrnDns6Server2[];>
+				</td>
+			</tr>
+			<tr class=form_label_row id="lanlocaladdr">
+				<td class='form_label_col' width=30%>LAN IPv6 Link-Local Address</td>
+				<td class='form_label_col'>
+					<VWS_SCREEN (char*)xscrnLanIPv6Addr[];>
+				</td>
+			</tr>
+			<tr class=form_label_row id="pdenable">
+				<td class='form_label_col' width=30%>DHCP-PD</td>
+				<td class='form_label_col'>
+					<VWS_SCREEN (char*) xscrnWanipv6PDEnable[];>
+				</td>
+			</tr>
+			<tr class=form_label_row id="pdprefix">
+				<td class='form_label_col' width=30%>DHCP-PD Prefix</td>
+				<td class='form_label_col'>
+					<VWS_SCREEN (char*) xscrnWanipv6PDPrefix[];>
+				</td>
+			</tr>
+			<tr class=form_label_row id="lanaddr">
+				<td class='form_label_col' width=30%>LAN IPv6 Address</td>
+				<td class='form_label_col'>
+					<VWS_SCREEN (char*) xscrnLanIPv6GlobalAddr[];>
+				</td>
+			</tr>
+		</table>
+		</td>
+	</tr>
+</table>  
+<br>
+<table id="body_header" border="0" cellspacing="0">
+	<tr>
+    	<td class="topheader">Active LAN IPv6 Client</td>
+    </tr>
+    <tr>
+    	<td class="content" align="left">
+        	<table class="formlisting" border="0" cellpadding="0" cellspacing="0" width="500">
+            	<tr class="form_label_row">
+            		<td class="form_label_col" width="30%">IPv6 Address</td>
+                	<td class="form_label_col" width="30%">Mac Address</td>
+                </tr>
+				
+				<VWS_FUNCTION (void*)showIpv6Client();>
+            </table>
+        </td>
+    </tr>
+</table>
+
+<input type="hidden" name="submit.htm?status_ethwan_ipv6.htm" value=<VWS_FUNCTION (void*)SendKeyCSRF();>>
+<p align=center>
+<input type="submit" value="Refresh" name="refresh">
+</p>
+<br>
+</form>
+<script type='text/javascript'>
+	initFunction();
+</script>
+<script type='text/javascript'>
+	mainBodyEnd();
+	ThirdRowEnd();
+	Footer()
+	mainTableEnd()
+</script>
+</blockquote>
+
+</body>
+
+</html>
+
+

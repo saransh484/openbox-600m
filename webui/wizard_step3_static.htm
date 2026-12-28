@@ -1,0 +1,306 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta HTTP-EQUIV="Pragma" CONTENT="no-cache">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<script type="text/javascript" src="util.js"></script>
+<script type="text/javascript" src="share.js"></script>
+<link rel="stylesheet" type="text/css" href="stylemain.css">
+<title>
+ Wireless Router
+</title>
+
+<script>
+<VWS_FUNCTION (void*)WebShowModemName();>
+<VWS_FUNCTION (void*)WebShowHardwareVer();>
+<VWS_FUNCTION (void*)WebShowFirmwareVer();>
+<VWS_FUNCTION (void*)webGetLanIpMask();>
+function validateIP(ip, msg) {
+ if (ip.value == "") {
+  alert(msg + ' cannot be empty! It should be filled with 4 digit numbers as xxx.xxx.xxx.xxx.');
+  ip.value = ip.defaultValue;
+  ip.focus();
+  return false;
+ }
+
+ var str = ip.value;
+ var count = 0;
+ for (var i = 0; i < str.length; i++) {
+  if ((str.charAt(i) >= '0' && str.charAt(i) <= '9')) continue;
+  if (str.charAt(i) == '.') {
+   count++;
+   continue;
+  }
+  alert('Invalid '+ msg+' value. It should be the decimal number (0-9).');
+  ip.value = ip.defaultValue;
+  ip.focus();
+  return false;
+ }
+ if (count != 3) {
+  alert('Invalid '+ msg+' value. It should be filled with 4 digit numbers as xxx.xxx.xxx.xxx.');
+  ip.focus();
+  return false;
+ }
+
+ if (IsLoopBackIP(ip.value) == 1) {
+  alert(msg + ' invalid.');
+  ip.value = ip.defaultValue;
+  ip.focus();
+  return false;
+ }
+
+ if (!checkDigitRange(ip.value, 1, 1, 223)) {
+  alert(msg + ' has an invalid IP address range in 1st digit. It should be 1-223.');
+  ip.value = ip.defaultValue;
+  ip.focus();
+  return false;
+ }
+ if (!checkDigitRange(ip.value, 2, 0, 255)) {
+  alert(msg + ' has an invalid IP address range in 2nd digit. It should be 0-255.');
+  ip.value = ip.defaultValue;
+  ip.focus();
+  return false;
+ }
+ if (!checkDigitRange(ip.value, 3, 0, 255)) {
+  alert(msg + ' has an invalid IP address range in 3rd digit. It should be 0-255.');
+  ip.value = ip.defaultValue;
+  ip.focus();
+  return false;
+ }
+ if (!checkDigitRange(ip.value, 4, 1, 254)) {
+  alert(msg + ' has an invalid IP address range in 4th digit. It should be 1-254.');
+  ip.value = ip.defaultValue;
+  ip.focus();
+  return false;
+ }
+
+ return true;
+}
+
+function saveChanges()
+{
+ with(document.form2WizardStep3Static)
+ {
+  if (!validateIP(staip_ipaddr, "IP Address")) {
+   staip_ipaddr.focus();
+   return false;
+  }
+  if (Lan1EqLan2(staip_ipaddr.value, lanmask, lanip, lanmask)) {
+   alert("WAN IP and LAN IP must be on different networks!");
+   staip_ipaddr.focus();
+   return false;
+  }
+  if (staip_netmask.value != "") {
+   if (!checkMask(staip_netmask)) {
+    staip_netmask.focus();
+    return false;
+   }
+   d1 = getDigit(staip_netmask.value, 1);
+   d2 = getDigit(staip_netmask.value, 2);
+   d3 = getDigit(staip_netmask.value, 3);
+   d4 = getDigit(staip_netmask.value, 4);
+   if ((d1 == 0) || (d4 == 254) || ((d1 == 255) && (d2 == 255) && (d3 == 255) && (d4 == 255))) {
+    alert('Invalid ip netmask address!');
+    staip_netmask.focus();
+    return false;
+   }
+  }
+  if (!validateIP(staip_gateway, "Gateway IP")) {
+   staip_gateway.focus();
+   return false;
+  }
+  if (!Lan1EqLan2(staip_ipaddr.value, staip_netmask.value, staip_gateway.value, staip_netmask.value)) {
+   alert("WAN and gateway must be on the same network!");
+   staip_gateway.focus();
+   return false;
+  }
+  if (staip_ipaddr.value == staip_gateway.value) {
+   alert("WAN and gateway must be different!");
+   staip_gateway.focus();
+   return false;
+  }
+  if (!validateIP(wan_dns1, "Primary DNS")) {
+   wan_dns1.focus();
+   return false;
+  }
+  if (wantype.value == 0 && wan_dns1.value == staip_ipaddr.value) {
+   alert("DNS IP and WAN IP must be different!");
+   wan_dns1.focus();
+   return false;
+  }
+  if (Lan1EqLan2(wan_dns1.value, lanmask, lanip, lanmask)) {
+   alert("DNS IP and LAN IP must be on different networks!");
+   wan_dns1.focus();
+   return false;
+  }
+  if (wan_dns2.value != "0.0.0.0") {
+   if (!validateIP(wan_dns2, "Secondary DNS")) {
+    wan_dns2.focus();
+    return false;
+   }
+   if (wan_dns2.value == wan_dns1.value) {
+    alert("Secondary DNS and Primary DNS must be different!");
+    wan_dns2.focus();
+    return false;
+   }
+   if (wantype.value == 0 && wan_dns2.value == staip_ipaddr.value) {
+    alert("DNS IP and WAN IP must be different!");
+    wan_dns2.focus();
+    return false;
+   }
+   if (Lan1EqLan2(wan_dns2.value, lanmask, lanip, lanmask)) {
+    alert("DNS IP and LAN IP must be on different networks!");
+    wan_dns2.focus();
+    return false;
+   }
+  }
+ }
+ return true;
+}
+</script>
+</head>
+<body>
+<div class="login">
+<table class="productInfo" border="0" cellpadding="0" cellspacing="0" width="100%">
+ <tr>
+  <td align="left" height="30" bgcolor="#404343" colspan="1">&nbsp;&nbsp;&nbsp;&nbsp;Product Page:
+<script>
+  document.write(ModemVer);
+</script>
+  </td>
+  <td align="right" height="30" bgcolor="#404343" colspan="2">Hardware version:
+<script>
+  document.write(HardwareVer);
+</script>
+&nbsp;&nbsp;&nbsp;&nbsp;Firmware Version:
+<script>
+  document.write(FirmwareVer);
+</script>
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  </td>
+ </tr>
+</table>
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+ <tr background="head_02.gif">
+  <td align="left"><a href="http://www.dlink.com.tw/" target="_blank"><img src="head_01.gif" border="0"></a></td>
+  <td background="head_02.gif" width="600"></td>
+  <td align="right"><img src="head_03.gif"></td>
+ </tr>
+</table>
+<br>
+<br>
+<br>
+<form action="form2WizardStep3Static.cgi" method=POST name="form2WizardStep3Static">
+<table width="502" cellspacing="0" cellpadding="0" border="0" align="center" class="setting_table">
+ <tbody>
+  <tr>
+   <td width="500" valign="middle" align="left" class="wizard_title">
+    &nbsp&nbspEasy Setup - Static IP
+   </td>
+  </tr>
+  <tr>
+   <td colspan="2">
+    <table width="502" cellspacing="0" cellpadding="0" border="0">
+     <tbody>
+      <tr>
+       <td colspan="2">
+        <br>
+        <table width="400" align="center" cellspacing="0" cellpadding="0" border="0"
+        class="space">
+         <tbody>
+          <tr>
+           <td>
+            Enter the IP parameters provided by your ISP.
+           </td>
+          </tr>
+         </tbody>
+        </table>
+        <table width="400" align="center" border="0" class="space">
+         <tbody>
+          <tr>
+           <td width="105">
+            IP Address:
+           </td>
+           <td width="285">
+            <input type="text" maxlength="15" size="16" value=
+<VWS_SCREEN (char*) xscrnWanstaip_ipaddr[];>
+ id="wanip" class="text" name="staip_ipaddr">
+           </td>
+          </tr>
+          <tr>
+           <td>
+            Subnet Mask:
+           </td>
+           <td>
+            <input type="text" maxlength="15" size="16" value=
+<VWS_SCREEN (char*) xscrnWanstaip_netmask[];>
+ id="wanmask" class="text" name="staip_netmask">
+           </td>
+          </tr>
+          <tr>
+           <td>
+            Default Gateway:
+           </td>
+           <td>
+            <input type="text" maxlength="15" size="16" value=
+<VWS_SCREEN (char*) xscrnWanstaip_gateway[];>
+ id="gateway" class="text" name="staip_gateway">
+           </td>
+          </tr>
+          <tr>
+           <td height="21">
+            Primary DNS:
+           </td>
+           <td>
+            <VWS_SCREEN (char*) xscrnWanpppoe_dsndns1[];>
+           </td>
+          </tr>
+          <tr>
+           <td>Secondary DNS:
+           </td>
+           <td>
+            <VWS_SCREEN (char*) xscrnWanpppoe_dsndns2[];>
+            &nbsp;(Optional)
+           </td>
+          </tr>
+         </tbody>
+        </table>
+        <br>
+       </td>
+      </tr>
+      <tr>
+       <td width="207" height="30" class="wizard_tail">
+        &nbsp;
+       </td>
+       <td width="293" align="right" class="wizard_tail">
+        <input type="submit" name="wizardstep3static_back" value="Back">
+        &nbsp;
+        <input type="submit" name="wizardstep3static_next" value="Next" onClick="return saveChanges()">
+        &nbsp;
+       </td>
+      </tr>
+     </tbody>
+    </table>
+   </td>
+  </tr>
+ </tbody>
+</table>
+<input type="hidden" name="submit.htm?wizard_step3_static.htm" value=<VWS_FUNCTION (void*)SendKeyCSRF();>>
+</form>
+<br>
+<br>
+<br>
+<div class="loginBottom">
+</div>
+<div class="copywright">
+<VWS_FUNCTION (void*)WebShowCopyright();>
+</div>
+</div>
+<script>
+enableTextField(document.form2WizardStep3Static.wan_dns1);
+enableTextField(document.form2WizardStep3Static.wan_dns2);
+</script>
+</body>
+</html>
+
+

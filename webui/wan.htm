@@ -1,0 +1,951 @@
+<VWS_FUNCTION (void*)SendWebMetaStr();>
+<VWS_FUNCTION (void*)SendWebCssStr();>
+<title>AP WAN Setup </title>
+<SCRIPT>
+
+<VWS_FUNCTION (void*)ipv6ConnType();>
+
+<VWS_FUNCTION (void*)webGetLanIpMask();>
+function GetTimeAbs()
+{
+   var d;
+   d = new Date();
+   return Math.round(d.getTime()/1000)-d.getTimezoneOffset()*60;
+}
+function validateKey(str)
+{
+   for (var i=0; i<str.length; i++) {
+    if ( (str.charAt(i) >= '0' && str.charAt(i) <= '9'))
+   continue;
+ return 0;
+  }
+  return 1;
+}
+function validateIP(ip,msg)
+{
+ if (ip.value=="") {
+  alert(msg+'not be null. should be xxx.xxx.xxx.xxx.');
+  ip.value = ip.defaultValue;
+  ip.focus();
+  return false;
+ }
+ var str=ip.value;
+ var count=0;
+ for (var i=0; i<str.length; i++)
+ {
+  if ( (str.charAt(i) >= '0' && str.charAt(i) <= '9') )
+   continue;
+  if (str.charAt(i) == '.')
+  {
+   count++;
+   continue;
+  }
+  alert(msg+'Invalid. should be number(0-9).');
+  ip.value = ip.defaultValue;
+  ip.focus();
+  return false;
+ }
+ if(count!=3)
+ {
+  alert(msg+'Invalid. should be xxx.xxx.xxx.xxx.');
+  ip.focus();
+  return false;
+ }
+ if( IsLoopBackIP( ip.value)==1 ) {
+  alert(msg+'Invalid.');
+  ip.value = ip.defaultValue;
+  ip.focus();
+  return false;
+ }
+ if ( !checkDigitRange(ip.value,1,1,223) ) {
+  alert(msg+'First number should be 1-223.');
+  ip.value = ip.defaultValue;
+  ip.focus();
+  return false;
+ }
+ if ( !checkDigitRange(ip.value,2,0,255) ) {
+  alert(msg+'Secound number should be 0-255.');
+  ip.value = ip.defaultValue;
+  ip.focus();
+  return false;
+ }
+ if ( !checkDigitRange(ip.value,3,0,255) ) {
+  alert(msg+'Third number should be 0-255.');
+  ip.value = ip.defaultValue;
+  ip.focus();
+  return false;
+ }
+ if ( !checkDigitRange(ip.value,4,1,254) ) {
+  alert(msg+'Fourth number should be1-254.');
+  ip.value = ip.defaultValue;
+  ip.focus();
+  return false;
+ }
+ return true;
+}
+function saveChanges()
+{
+ with(document.wan)
+ {
+  enableTextField(document.wan.mac_clone_value);
+  if(wantype.value == 0)
+  {
+       if ( !validateIP(staip_ipaddr,"IP address"))
+       {
+         staip_ipaddr.focus();
+   return false;
+       }
+       if (Lan1EqLan2(staip_ipaddr.value, lanmask, lanip, lanmask))
+       {
+         alert("WAN IP and LAN IP must be on different networks!");
+         staip_ipaddr.focus();
+         return false;
+       }
+       if (staip_netmask.value != "")
+       {
+          if (!checkMask(staip_netmask))
+          {
+             staip_netmask.focus();
+        return false;
+          }
+   d1 = getDigit(staip_netmask.value,1);
+   d2 = getDigit(staip_netmask.value,2);
+   d3 = getDigit(staip_netmask.value,3);
+   d4 = getDigit(staip_netmask.value,4);
+   if((d1 == 0) || (d4 == 254) || ((d1 == 255)&&(d2 == 255)&&(d3 == 255)&&(d4 == 255)))
+   {
+             alert("Invalid ip netmask address!");
+             staip_netmask.focus();
+        return false;
+   }
+       }
+  if ( !validateIP(staip_gateway,"default gateway address"))
+      {
+       staip_gateway.focus();
+           return false;
+       }
+   if (!Lan1EqLan2(staip_ipaddr.value, staip_netmask.value, staip_gateway.value, staip_netmask.value))
+   {
+    alert("WAN and gateway must be on the same network!");
+    staip_gateway.focus();
+     return false;
+   }
+   if (staip_ipaddr.value == staip_gateway.value)
+   {
+    alert("WAN and gateway must be different!");
+    staip_gateway.focus();
+     return false;
+   }
+     if (staip_mtusize.value != "")
+     {
+      if ( validateKey(staip_mtusize.value) == 0 ) {
+    alert("Illegal MTU value! It must be (0-9).");
+    staip_mtusize.focus();
+    return false;
+   }
+      if (!checkDigitRange(staip_mtusize.value, 1, 616, 1500))
+      {
+       alert("Invalid MTU size!");
+       staip_mtusize.focus();
+       return false;
+      }
+     }
+  }
+  if(wantype.value == 1 || wantype.value == 7)
+  {
+   if(!checkSpecialChar(dhcpc_hostname.value,0))
+   {
+    alert("Invalid host name characters!");
+    dhcpc_hostname.focus();
+      return false;
+   }
+   if (dhcpc_mtusize.value != "")
+      {
+       if ( validateKey(dhcpc_mtusize.value) == 0 ) {
+     alert("Illegal MTU value! It must be (0-9).");
+     dhcpc_mtusize.focus();
+     return false;
+    }
+       if (!checkDigitRange(dhcpc_mtusize.value, 1, 616, 1500))
+       {
+        alert("Invalid MTU size!");
+        dhcpc_mtusize.focus();
+        return false;
+       }
+      }
+  }
+  if(wantype.value >= 2 && wantype.value <= 6)
+  {
+   if (pppoe_usrname.value=="")
+   {
+    alert("PPP username can't be empty!");
+    pppoe_usrname.focus();
+    return false;
+   }
+   if(!checkSpecialChar(pppoe_usrname.value,1))
+   {
+     alert("Illegal characters in the pppoe username!");
+     pppoe_usrname.focus();
+     return false;
+   }
+   if (pppoe_psword.value=="")
+   {
+    alert("PPP password can't be empty!");
+    pppoe_psword.focus();
+    return false;
+   }
+   if(!checkSpecialCharAllSpace(pppoe_psword.value,1))
+   {
+    alert("Illegal characters in the pppoe password!");
+    pppoe_psword.focus();
+    return false;
+   }
+   if (pppoe_idletime.value != "")
+      {
+    if(validateKey(pppoe_idletime.value))
+    {
+        if (!checkDigitRange(pppoe_idletime.value, 1, 1, 1000) && (pppoe_contype.value == 1))
+        {
+         alert("Invalid Idle time!");
+         pppoe_idletime.focus();
+         return false;
+        }
+    }
+    else
+    {
+        alert("Illegal idle time value! It must be (0-9).");
+        pppoe_idletime.focus();
+        return false;
+    }
+      }
+   if (pppoe_mtusize.value != "")
+      {
+    if(validateKey(pppoe_mtusize.value))
+    {
+        if (!checkDigitRange(pppoe_mtusize.value, 1, 616, 1492))
+        {
+         alert("Invalid MTU size!");
+         pppoe_mtusize.focus();
+         return false;
+        }
+       }
+       else
+       {
+        alert("Illegal MTU value! It must be (0-9).");
+        pppoe_mtusize.focus();
+        return false;
+       }
+      }
+   if (pppoe_sername.value!="")
+   {
+    if(!checkSpecialChar(pppoe_sername.value,1))
+    {
+     alert("Illegal characters in the pppoe service name!");
+     pppoe_sername.focus();
+     return false;
+    }
+    if ( !confirm("Do you really want to configure ac name?If ac name is different with the pppoe server,dial will fail!") )
+    {
+     pppoe_acname.focus();
+     return false;
+    }
+   }
+   if (pppoe_staticip.value!="")
+   {
+    if ( !validateIP(pppoe_staticip,"IP address "))
+    {
+           pppoe_staticip.focus();
+     return false;
+    }
+        }
+  }
+  if((wantype.value==0 || (wantype.value>0 && dns_ctrl[1].checked))
+   && wantype.value!=8
+  )
+  {
+   if ( !validateIP(wan_dns1,"DNS 1"))
+   {
+    wan_dns1.focus();
+     return false;
+   }
+   if(wantype.value == 0 && wan_dns1.value == staip_ipaddr.value)
+   {
+    alert("DNS IP and WAN IP must be different!");
+    wan_dns1.focus();
+     return false;
+   }
+   if (Lan1EqLan2(wan_dns1.value, lanmask, lanip, lanmask)) {
+    alert("DNS IP and LAN IP must be on different networks!");
+    wan_dns1.focus();
+     return false;
+   }
+   if(wan_dns2.value == "")
+   {
+    wan_dns2.value = "0.0.0.0";
+   }
+   if(wan_dns2.value!="0.0.0.0")
+   {
+    if ( !validateIP(wan_dns2,"DNS 2"))
+    {
+     wan_dns2.focus();
+      return false;
+    }
+    if(wan_dns2.value == wan_dns1.value)
+    {
+     alert("DNS 2 and DNS 1 must be different!");
+     wan_dns2.focus();
+      return false;
+    }
+    if(wantype.value == 0 && wan_dns2.value == staip_ipaddr.value)
+    {
+     alert("DNS IP and WAN IP must be different!");
+     wan_dns2.focus();
+      return false;
+    }
+    if (Lan1EqLan2(wan_dns2.value, lanmask, lanip, lanmask)) {
+     alert("DNS IP and LAN IP must be on different networks!");
+     wan_dns2.focus();
+      return false;
+    }
+   }
+   if(wan_dns3.value == "")
+   {
+    wan_dns3.value = "0.0.0.0";
+   }
+   if(wan_dns3.value!="0.0.0.0")
+   {
+    if ( !validateIP(wan_dns3,"DNS 3"))
+    {
+     wan_dns3.focus();
+      return false;
+    }
+    if(wan_dns3.value == wan_dns1.value)
+    {
+     alert("DNS 3 and DNS 1 must be different!");
+     wan_dns3.focus();
+      return false;
+    }
+    if(wan_dns3.value == wan_dns2.value)
+    {
+     alert("DNS 3 and DNS 2 must be different!");
+     wan_dns3.focus();
+      return false;
+    }
+    if(wantype.value == 0 && wan_dns3.value == staip_ipaddr.value)
+    {
+     alert("DNS IP and WAN IP must be different!");
+     wan_dns3.focus();
+      return false;
+    }
+    if (Lan1EqLan2(wan_dns3.value, lanmask, lanip, lanmask))
+    {
+     alert("DNS IP and LAN IP must be on different networks!");
+     wan_dns3.focus();
+      return false;
+    }
+   }
+  }
+ }
+ if(document.wan.wantype.value==8){
+  if(ipv6conntype != 1 && ipv6conntype!=2 && ipv6conntype!=3){
+   alert("Please choose one IPv6 connection type except Link-Local Only, 6to4, 6rd, and IPv6 in IPv4 Tunnel!");
+   return false;
+  }
+  if(ipv6conntype == 1 && document.wan.aftrmode[0].checked == true){
+   alert("When IPv6 connection type is Static, can't choose DS-Lite DHCPv6 mode!");
+   return false;
+  }
+ }
+ wan_connection_type = document.wan.wantype.value;
+ if(wan_connection_type==8){
+  return true;
+ }
+ if(document.wan.mac_clone[2].checked)
+ {
+  if(!checkFormatUnicastMac(document.wan.mac_clone_value,1))
+  {
+   return false;
+  }
+ }
+ return true;
+}
+function resetClick()
+{
+  disableAll();
+  if (document.wan.wanconn_type.value==0)
+  {
+ displayStaticIp();
+  }
+  else if(document.wan.wanconn_type.value==1)
+  {
+ displayDhcpClient();
+  }
+  else if(document.wan.wanconn_type.value ==2)
+  {
+ document.wan.localTimeAbs.value = GetTimeAbs();
+ displayPppoe();
+  }
+  else if(document.wan.wanconn_type.value ==8)
+  {
+ displayDslite();
+  }
+  if(document.wan.mac_clone_display.value == 1)
+  {
+ enableRadioGroup(document.wan.mac_clone);
+  }
+  else
+  {
+ disableRadioGroup(document.wan.mac_clone);
+ disableTextField(document.wan.mac_clone_value);
+  }
+}
+function idleTimeEnabled()
+{
+  document.getElementById('idletime_label').style.display = '';
+  document.getElementById('idletime_text').style.display = '';
+}
+function idleTimeDisabled()
+{
+  document.getElementById('idletime_label').style.display = 'none';
+  document.getElementById('idletime_text').style.display = 'none';
+}
+function staticIpEnabled()
+{
+  document.getElementById('staticIp_block').style.display = 'block';
+}
+function staticIpDisabled()
+{
+  document.getElementById('staticIp_block').style.display = 'none';
+}
+function dhcpClientEnabled()
+{
+  document.getElementById('dhcpClient_block').style.display = 'block';
+}
+function dhcpClientDisabled()
+{
+  document.getElementById('dhcpClient_block').style.display = 'none';
+}
+function pppoeEnabled()
+{
+  document.getElementById('pppoe_block').style.display = 'block';
+}
+function pppoeDisabled()
+{
+  document.getElementById('pppoe_block').style.display = 'none';
+}
+function dnsEnabled()
+{
+  document.getElementById('dns_block').style.display = 'block';
+}
+function dnsDisabled()
+{
+  document.getElementById('dns_block').style.display = 'none';
+}
+function dnsipEnabled()
+{
+  document.getElementById('dns_ip_block').style.display = 'block';
+}
+function dnsipDisabled()
+{
+  document.getElementById('dns_ip_block').style.display = 'none';
+}
+function maccloneEnabled()
+{
+  document.getElementById('macclone').style.display = 'block';
+}
+function maccloneDisabled()
+{
+  document.getElementById('macclone').style.display = 'none';
+}
+function dnsSelection()
+{
+ if (document.wan.dns_ctrl[0].checked)
+ {
+  disableTextField(document.wan.wan_dns1);
+  disableTextField(document.wan.wan_dns2);
+  disableTextField(document.wan.wan_dns3);
+ }
+ else
+ {
+  enableTextField(document.wan.wan_dns1);
+  enableTextField(document.wan.wan_dns2);
+  enableRadioGroup(document.wan.wan_dns3);
+ }
+}
+function macSelection()
+{
+ if (document.wan.mac_clone[0].checked)
+ {
+  document.wan.mac_clone_value.value = document.wan.mac_default_value.value;
+  disableTextField(document.wan.mac_clone_value);
+ }
+ else if (document.wan.mac_clone[1].checked)
+ {
+  document.wan.mac_clone_value.value = document.wan.mac_client_value.value;
+  disableTextField(document.wan.mac_clone_value);
+ }
+ else if (document.wan.mac_clone[2].checked)
+ {
+  document.wan.mac_clone_value.value = document.wan.mac_default_value.value;
+  enableTextField(document.wan.mac_clone_value);
+ }
+}
+function displayStaticIp(){
+  enableTextField(document.wan.wan_dns1);
+  enableTextField(document.wan.wan_dns2);
+  enableTextField(document.wan.wan_dns3);
+   staticIpEnabled();
+   dnsipEnabled();
+   maccloneEnabled();
+}
+function displayDhcpClient(){
+ dnsSelection();
+    dhcpClientEnabled();
+   dnsEnabled();
+   dnsipEnabled();
+   maccloneEnabled();
+}
+function displayPppoe(){
+ dnsSelection();
+   pppoeEnabled();
+   dnsEnabled();
+   dnsipEnabled();
+   maccloneEnabled();
+ if (document.wan.pppoe_contype.value == 0)
+ {
+  idleTimeDisabled();
+ }
+ else if(document.wan.pppoe_contype.value == 1)
+ {
+  idleTimeEnabled();
+  enableTextField(document.wan.pppoe_idletime);
+  if(document.wan.pppoe_idletime.value == "0")
+  {
+   document.wan.pppoe_idletime.value = "5";
+  }
+ }
+ else if(document.wan.pppoe_contype.value == 2)
+ {
+  idleTimeDisabled();
+ }
+}
+function pppoe_contypechang()
+{
+ with(document.wan)
+ {
+  if(pppoe_contype.value == 0)
+  {
+    pppoe_cntbtn.disabled = true;
+    pppoe_discntbtn.disabled = true;
+    idleTimeDisabled();
+  }
+  else if(pppoe_contype.value == 1)
+  {
+    pppoe_cntbtn.disabled = true;
+    pppoe_discntbtn.disabled = true;
+    idleTimeEnabled();
+    enableTextField(pppoe_idletime);
+    if(pppoe_idletime.value == "0")
+    {
+     pppoe_idletime.value = "5";
+    }
+  }
+  else if(pppoe_contype.value == 2)
+  {
+    if(wanPPPoeConnection.value == 0) {
+        pppoe_cntbtn.disabled=false;
+        pppoe_discntbtn.disabled=true;
+     }
+    else {
+        pppoe_cntbtn.disabled=true;
+        pppoe_discntbtn.disabled=false;
+     }
+    idleTimeDisabled();
+  }
+ }
+}
+function pppoe_btn_Connect()
+{
+ with(document.wan)
+ {
+  pppoe_cntbtn.disabled = true;
+  pppoe_discntbtn.disabled = false;
+ }
+}
+function pppoe_btn_Disconnect()
+{
+ with(document.wan)
+ {
+  pppoe_cntbtn.disabled = false;
+  pppoe_discntbtn.disabled = true;
+ }
+}
+function disableAll()
+{
+ staticIpDisabled();
+ dhcpClientDisabled();
+ pppoeDisabled();
+ dnsDisabled();
+ dnsipDisabled();
+ maccloneDisabled();
+ dsliteDisabled();
+}
+function wantypechang()
+{
+ disableAll();
+ if (document.wan.wantype.value==0)
+ {
+    displayStaticIp();
+ }
+ else if(document.wan.wantype.value==1 || document.wan.wantype.value==7)
+ {
+  displayDhcpClient();
+ }
+ else if(document.wan.wantype.value >=2 && document.wan.wantype.value <=6)
+ {
+  document.wan.localTimeAbs.value = GetTimeAbs();
+  displayPppoe();
+ }
+ else if (document.wan.wantype.value==8){
+  displayDslite();
+ }
+}
+function dsliteSelection()
+{
+ if (document.wan.aftrmode[0].checked)
+  disableTextField(document.wan.aftrname);
+ else
+  enableTextField(document.wan.aftrname);
+}
+function dsliteEnabled()
+{
+  document.getElementById('dslite_block').style.display = 'block';
+}
+function dsliteDisabled()
+{
+  document.getElementById('dslite_block').style.display = 'none';
+}
+function displayDslite()
+{
+ dsliteEnabled();
+ dsliteSelection();
+}
+</SCRIPT>
+<link href="stylemain.css" rel="stylesheet" type="text/css">
+</head>
+<body>
+<blockquote>
+<script language="JavaScript">
+ TabHeader="Setup";
+ SideItem="Internet Setup";
+ HelpItem="wanif";
+</script>
+<script type='text/javascript'>
+ mainTableStart();
+ logo();
+ TopNav();
+ ThirdRowStart();
+ Write_Item_Images();
+ mainBodyStart();
+</script>
+<table id="box_header" border=0 cellSpacing=0>
+ <tr>
+  <td class="topheader">WAN Interface Setup</td>
+ </tr>
+ <tr>
+  <td class="content">
+   <p>This page is used to configure the parameters for Internet network which connects to the WAN port of your Access Point. Here you may change the access method to static IP, DHCP or PPPoE by click the item value of WAN Access type.</p>
+  </td>
+ </tr>
+</table>
+<form method=POST Action="form2Wan.cgi" name="wan">
+<table id="body_header" border="0" cellSpacing="0">
+ <tr>
+  <td class="topheader">WAN Interface</td>
+ </tr>
+ <tr>
+  <td class="content" align="left">
+   <table class="formarea" border="0" cellpadding="0" cellspacing="0" width="500">
+    <VWS_FUNCTION (void*) showWanpppoe_connection();>
+    <tr>
+     <td class="form_label_left">WAN Access Type:</td>
+     <td style="display:none;">
+     <input type="text" name="localTimeAbs" size="12" maxlength="12" value="">
+                    </td>
+     <input type="hidden" name="wanconn_type" value="
+      <VWS_FUNCTION (void*)WebGetWanConnType();>
+     ">
+     <td class="form_label_right">
+      <select size="1" name="wantype" onChange="wantypechang()">
+                      <VWS_SCREEN (char*) xscrnWanType[];>
+      </select>
+                    </td>
+    </tr>
+   </table>
+   <table class="formarea" border="0" cellpadding="0" cellspacing="0" width="500" id="staticIp_block" style="display:block">
+    <tr>
+     <td class="form_label_left">IP Address:</td>
+     <td class="form_label_right">
+      <input type="text" name="staip_ipaddr" size="15" maxlength="15" value=
+<VWS_SCREEN (char*) xscrnWanstaip_ipaddr[];>
+>
+                    </td>
+    </tr>
+    <tr>
+     <td class="form_label_left">Subnet Mask:</td>
+     <td class="form_label_right">
+      <input type="text" name="staip_netmask" size="15" maxlength="15" value=
+<VWS_SCREEN (char*) xscrnWanstaip_netmask[];>
+>
+                    </td>
+    </tr>
+    <tr>
+     <td class="form_label_left">Default Gateway:</td>
+     <td class="form_label_right">
+      <input type="text" name="staip_gateway" size="15" maxlength="15" value=
+<VWS_SCREEN (char*) xscrnWanstaip_gateway[];>
+>
+                    </td>
+    </tr>
+    <tr>
+     <td class="form_label_left">MTU Size:</td>
+     <td class="form_label_right">
+      <input type="text" name="staip_mtusize" size="6" maxlength="6" value=
+<VWS_SCREEN (char*) xscrnWanstaip_mtusize[];>
+>
+                    </td>
+    </tr>
+   </table>
+   <table class="formarea" border="0" cellpadding="0" cellspacing="0" width="500" id="dhcpClient_block" style="display:block">
+    <tr>
+     <td class="form_label_left">Host Name:</td>
+     <td class="form_label_right">
+     <input type="text" name="dhcpc_hostname" size="15" maxlength="15" value=
+<VWS_SCREEN (char*) xscrnWandhcpc_hostname[];>
+>
+                    </td>
+    </tr>
+    <tr>
+     <td class="form_label_left">MTU Size:</td>
+     <td class="form_label_right">
+     <input type="text" name="dhcpc_mtusize" size="6" maxlength="6" value=
+<VWS_SCREEN (char*) xscrnWandhcpc_mtusize[];>
+>
+                    </td>
+    </tr>
+   </table>
+   <table class="formarea" border="0" cellpadding="0" cellspacing="0" width="600" id="pppoe_block" style="display:block">
+    <tr>
+     <td class="form_label_left">User Name:</td>
+     <td class="form_label_right">
+      <input type="text" name="pppoe_usrname" size="32" maxlength="256" value=
+<VWS_SCREEN (char*) xscrnWanpppoe_username[];>
+>
+                    </td>
+    </tr>
+    <tr>
+     <td class="form_label_left">Password:</td>
+     <td class="form_label_right">
+      <input type="password" name="pppoe_psword" size="18" maxlength="256" value=
+<VWS_SCREEN (char*) xscrnWanpppoe_password[];>
+>
+                    </td>
+    </tr>
+    <tr>
+     <td class="form_label_left">Service Name:</td>
+     <td class="form_label_right">
+      <input type="text" name="pppoe_sername" size="15" maxlength="15" value=
+<VWS_SCREEN (char*) xscrnWanpppoe_servername[];>
+>(Optional. It should be consistent with the setting of PPPoE Server or empty.)
+                    </td>
+    </tr>
+    <tr style="display:none">
+     <td class="form_label_left">AC Name:</td>
+     <td class="form_label_right">
+      <input type="text" name="pppoe_acname" size="15" maxlength="15" value=
+<VWS_SCREEN (char*) xscrnWanpppoe_acname[];>
+>
+                    </td>
+    </tr>
+    <tr>
+     <td class="form_label_left" id="idletime_label" style="display:none;">Idle Time:</td>
+     <td class="form_label_right" id="idletime_text" style="display:none;">
+      <VWS_SCREEN (char*) xscrnWanpppoe_idletime[];>
+                   </td>
+    </tr>
+    <tr>
+     <td class="form_label_left">MTU Size:</td>
+     <td class="form_label_right">
+      <input type="text" name="pppoe_mtusize" size="6" maxlength="6" value=
+<VWS_SCREEN (char*) xscrnWanpppoe_mtusize[];>
+>
+                   </td>
+    </tr>
+    <tr>
+     <td class="form_label_left">Static IP Address:</td>
+     <td class="form_label_right">
+      <input type="text" name="pppoe_staticip" size="15" maxlength="15" value=
+<VWS_SCREEN (char*) xscrnWanpppoe_staticip[];>
+>
+                   </td>
+    </tr>
+    <tr>
+     <td class="form_label_left">Connection Type:</td>
+     <td class="form_label_right">
+      <select name="pppoe_contype" onChange="pppoe_contypechang()">
+      <VWS_FUNCTION (void*) showWanpppoe_contype();>
+      </select>&nbsp;&nbsp;&nbsp;&nbsp;
+      <VWS_FUNCTION (void*) showWanpppoe_connetcButton();>
+     </td>
+    </tr>
+   </table>
+   <table class="formarea" border="0" cellpadding="0" cellspacing="0" width="500" id="dslite_block" style="display:block">
+    <tr>
+     <td class="form_label_left">DS-Lite Mode:</td>
+     <td class="form_label_right">
+      <input type="radio" name="aftrmode" value="0"
+      <VWS_FUNCTION (void*) showWanDslite_mode0();>
+      onClick="dsliteSelection()">DS-Lite DHCPv6 &nbsp;
+      <input type="radio" name="aftrmode" value="1"
+      <VWS_FUNCTION (void*) showWanDslite_mode1();>
+      onClick="dsliteSelection()">Manual
+     </td>
+    </tr>
+    <tr>
+     <td class="form_label_left">AFTR Name or Address:</td>
+     <td class="form_label_right">
+     <input type="text" name="aftrname" size="36" maxlength="63" value=
+<VWS_SCREEN (char*) xscrnWanDsliteAftrname[];>
+>
+                       </td>
+    </tr>
+   </table>
+   <table class="formarea" border="0" cellpadding="0" cellspacing="0" width="500" id="dns_block" style="display:block">
+    <tr>
+     <td class="form_label_left">Attain DNS Automatically:</td>
+     <td class="form_label_right">
+      <VWS_FUNCTION (void*) showWanDns_contype0();>
+     </td>
+     <td class="form_label_right">(Need to repair the connection of your PC if DNS configuration changed.)</td>
+    </tr>
+    <tr>
+     <td class="form_label_left">Set DNS Manually:</td>
+     <td class="form_label_right">
+      <VWS_FUNCTION (void*) showWanDns_contype1();>
+     </td>
+    </tr>
+   </table>
+   <table class="formarea" border="0" cellpadding="0" cellspacing="0" width="500" id="dns_ip_block" style="display:block">
+    <tr>
+     <td class="form_label_left">DNS Server 1:</td>
+     <td class="form_label_right">
+      <VWS_SCREEN (char*) xscrnWanpppoe_dsndns1[];>
+     </td>
+    </tr>
+    <tr>
+     <td class="form_label_left">DNS Server 2:</td>
+     <td class="form_label_right">
+      <VWS_SCREEN (char*) xscrnWanpppoe_dsndns2[];>
+      &nbsp;(Optional)
+     </td>
+    </tr>
+    <tr style="display:none">
+     <td class="form_label_left">DNS Server 3:</td>
+     <td class="form_label_right">
+      <VWS_SCREEN (char*) xscrnWanpppoe_dsndns3[];>
+     </td>
+    </tr>
+   </table>
+  </td>
+ </tr>
+</table>
+<div id="wanspeed" style="display:block">
+<table id="body_header" border="0" cellSpacing="0">
+ <tr>
+  <td class="topheader">WAN port rate</td>
+ </tr>
+ <tr>
+  <td class="content" align="left">
+   <table class="formarea" border="0" cellpadding="0" cellspacing="0" width="500">
+    <tr>
+     <td class="form_label_left">WAN port rate:</td>
+     <td class="form_label_right">
+      <select size="1" name="wanspeed">
+                      <VWS_SCREEN (char*) xscrnWanSpeed[];>
+      </select>
+                    </td>
+    </tr>
+   </table>
+  </td>
+ </tr>
+</table>
+</div>
+<div id="macclone" style="display:block">
+<table id="body_header" border="0" cellSpacing="0">
+ <tr>
+  <td class="topheader">MAC Clone</td>
+ </tr>
+ <tr>
+  <td class="content" align="left">
+   <table class="formarea" border="0" cellpadding="0" cellspacing="0" width="500">
+    <tr>
+     <td class="form_label_left">Default MAC</td>
+     <td class="form_label_right">
+      <VWS_FUNCTION (void*) showMacclone_contype0();>
+     </td>
+    </tr>
+    <tr>
+     <td class="form_label_left">MAC from PC</td>
+     <td class="form_label_right">
+      <VWS_FUNCTION (void*) showMacclone_contype1();>
+     </td>
+    </tr>
+    <tr>
+     <td class="form_label_left">MAC manual</td>
+     <td class="form_label_right">
+      <VWS_FUNCTION (void*) showMacclone_contype2();>
+     </td>
+    </tr>
+   </table>
+   <table class="formarea" border="0" cellpadding="0" cellspacing="0" width="500">
+    <tr>
+     <td class="form_label_left"></td>
+     <td class="form_label_right">
+      <VWS_SCREEN (char*) xscrnMacclone_text[];>
+     </td>
+    </tr>
+    <tr>
+     <td style="display:none;">
+      <VWS_SCREEN (char*) xscrnMacvalue_default[];>
+     </td>
+     <td style="display:none;">
+      <VWS_SCREEN (char*) xscrnMacvalue_client[];>
+     </td>
+    </tr>
+   </table>
+  </td>
+ </tr>
+</table>
+</div>
+<br>
+<p align=center>
+<INPUT TYPE="hidden" NAME="submit.htm?wan.htm" VALUE=<VWS_FUNCTION (void*)SendKeyCSRF();>>
+<input type="submit" value="Apply Changes" name="save" onClick="return saveChanges()">&nbsp;&nbsp;
+<input type="reset" value="Reset" name="reset" onClick="resetClick()">
+
+</p>
+ </form>
+<script type="text/javascript">
+   resetClick();
+</script>
+<script type='text/javascript'>
+ mainBodyEnd();
+ ThirdRowEnd();
+ Footer()
+ mainTableEnd()
+</script>
+</blockquote>
+</body>
+</html>
+
+
