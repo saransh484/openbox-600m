@@ -102,8 +102,8 @@ Confirmed physically **and** via embedded `config.func` in Stream 2 (`rsdk-1.5.7
 * [`preview.py`](preview.py) — Local mock-VWS preview server (`http://127.0.0.1:8765/`).
 * [`enter_realtek.py`](enter_realtek.py) — Catches the `<RealTek>` bootloader prompt over UART (`COM4` @ `115200`) by sending `ESC` every 10 ms on power-cycle, then closes the port so you can take over.
 * [`uart_backup.ps1`](uart_backup.ps1) — Zero-desolder UART backup of the 4 unique flash regions (`bootcode`, `hwcfg`, `swdef`, `swcfg` — 88 KB total) via `AP#memory show`, verified against `AP#chksum`.
-* [`esp32_spi_flasher/`](esp32_spi_flasher/esp32_spi_flasher.ino) + [`esp32_flash_tool.py`](esp32_flash_tool.py) — 3.3V **AI-Thinker ESP32-CAM** SPI NOR flasher (`100 kHz`, `GPIO_DRIVE_CAP_0`, `WEL`/3×`WIP==0`, per-page readback verify, `id` / `dump-hdr` / `verify-fw` / `fix-fw` / `flash-fw` / `restore-full`).
-* [`uno_spi_flasher/`](uno_spi_flasher/uno_spi_flasher.ino) — Alternative **Arduino Uno** sketch (requires 5V→3.3V resistor dividers on `D10`/`D11`/`D13`).
+* [`esp32_spi_flasher/`](esp32_spi_flasher/esp32_spi_flasher.ino) + [`esp32_flash_tool.py`](esp32_flash_tool.py) — 3.3V **ESP32** SPI NOR flasher (`100 kHz`, `GPIO_DRIVE_CAP_0`, `WEL`/3×`WIP==0`, per-page readback verify, `id` / `dump-hdr` / `verify-fw` / `fix-fw` / `flash-fw` / `restore-full`). Any standard 3.3V ESP32 works — this repo uses an **AI-Thinker ESP32-CAM** simply because it's what I had on hand (with `MISO` moved off `IO4` to avoid its onboard flash LED; adjust the SPI pin defines for other boards).
+* [`uno_spi_flasher/`](uno_spi_flasher/uno_spi_flasher.ino) — Alternative **Arduino Uno** sketch (requires 5V→3.3V Logic shifter or resistor dividers on `D10`/`D11`/`D13`).
 
 ### Rebuilding From Stock
 1. Place your stock `DIR-600M C1.img` (V3.08) in the repo root.
